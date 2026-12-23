@@ -30,6 +30,7 @@ class PokieConfig:
     REDIS_PASSWORD = StrOrFile("")
     REDIS_DB = 0
     REDIS_SSL = True
+    REDIS_SSL_CA_CERTS = ""  # CA bundle path to verify the Redis server certificate
 
     # Pytest Configuration
     TEST_DB_NAME = "pokie_test"  # test database parameters

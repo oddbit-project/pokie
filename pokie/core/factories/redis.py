@@ -9,6 +9,7 @@ from pokie.constants import (
     CFG_REDIS_PASSWORD,
     CFG_REDIS_DB,
     CFG_REDIS_SSL,
+    CFG_REDIS_SSL_CA_CERTS,
 )
 
 
@@ -30,4 +31,8 @@ def RedisFactory(_di: Di):
             "db": int(cfg.get(CFG_REDIS_DB, 0)),
             "ssl": str(cfg.get(CFG_REDIS_SSL, "1")).lower() in ("1", "true", "yes"),
         }
+        ca_certs = cfg.get(CFG_REDIS_SSL_CA_CERTS, "")
+        if ca_certs:
+            # redis-py applies it only to TLS connections
+            redis_cfg["ssl_ca_certs"] = ca_certs
         return redis.Redis(**redis_cfg)
