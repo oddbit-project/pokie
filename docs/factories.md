@@ -113,7 +113,7 @@ from pokie.core.factories.rate_limiter import RateLimiterFactory
 | Key | Default | Description |
 |-----|---------|-------------|
 | `CFG_RATE_LIMIT_DEFAULT` | `""` | Default rate limit (e.g. `"100/hour"`, `"10/minute"`). Empty disables limiting. |
-| `CFG_RATE_LIMIT_STORAGE` | `"memory"` | Storage backend: `"memory"` or `"redis"` |
+| `CFG_RATE_LIMIT_STORAGE` | `"memory"` | Storage backend: `"memory"` or `"redis"` (case-insensitive; empty means `"memory"`); when rate limiting is enabled, any other value raises `ValueError` |
 
 When using `"redis"` storage, the factory reads Redis connection settings from the existing Redis configuration keys
 (`CFG_REDIS_HOST`, `CFG_REDIS_PORT`, `CFG_REDIS_PASSWORD`, `CFG_REDIS_DB`, `CFG_REDIS_SSL`). With `CFG_REDIS_SSL`
