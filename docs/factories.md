@@ -47,6 +47,7 @@ from pokie.core.factories.redis import RedisFactory
 | `CFG_REDIS_PASSWORD` | `None` | Redis password |
 | `CFG_REDIS_DB` | `0` | Redis database number |
 | `CFG_REDIS_SSL` | `"1"` | Enable SSL; `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive); any other value raises `ValueError` when the connection is built |
+| `CFG_REDIS_SSL_CA_CERTS` | `""` | CA bundle path passed to redis-py as `ssl_ca_certs`, which uses it only for TLS connections (trusted in addition to the system store) |
 
 **Registers:** `DI_REDIS` as a `redis.Redis` instance.
 
@@ -116,8 +117,8 @@ from pokie.core.factories.rate_limiter import RateLimiterFactory
 | `CFG_RATE_LIMIT_STORAGE` | `"memory"` | Storage backend: `"memory"` or `"redis"` (case-insensitive; empty means `"memory"`); when rate limiting is enabled, any other value raises `ValueError` |
 
 When using `"redis"` storage, the factory reads Redis connection settings from the existing Redis configuration keys
-(`CFG_REDIS_HOST`, `CFG_REDIS_PORT`, `CFG_REDIS_PASSWORD`, `CFG_REDIS_DB`, `CFG_REDIS_SSL`). With `CFG_REDIS_SSL`
-enabled (the default) it connects with TLS (`rediss://`).
+(`CFG_REDIS_HOST`, `CFG_REDIS_PORT`, `CFG_REDIS_PASSWORD`, `CFG_REDIS_DB`, `CFG_REDIS_SSL`, `CFG_REDIS_SSL_CA_CERTS`). With `CFG_REDIS_SSL`
+enabled (the default) it connects with TLS (`rediss://`), also trusting `CFG_REDIS_SSL_CA_CERTS` when set.
 
 **Registers:** `DI_RATE_LIMITER` as a `Limiter` instance (only when rate limiting is enabled).
 

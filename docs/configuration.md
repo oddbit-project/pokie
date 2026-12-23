@@ -95,6 +95,7 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `REDIS_PASSWORD` | `StrOrFile("")` | Redis password |
 | `REDIS_DB` | `0` | Redis database number |
 | `REDIS_SSL` | `"1"` | Enforce SSL connection; `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive); any other value raises `ValueError` when the connection is built |
+| `REDIS_SSL_CA_CERTS` | `""` | Path to a CA bundle trusted, in addition to the system trust store, when verifying the Redis server certificate (TLS only; ignored when `REDIS_SSL` is off). The server hostname must also match the certificate |
 
 ### CORS Settings
 
@@ -153,6 +154,7 @@ All configuration keys used internally are defined in `pokie.constants`:
 | `CFG_REDIS_PASSWORD` | `redis_password` | Redis password |
 | `CFG_REDIS_DB` | `redis_db` | Redis database |
 | `CFG_REDIS_SSL` | `redis_ssl` | Redis SSL |
+| `CFG_REDIS_SSL_CA_CERTS` | `redis_ssl_ca_certs` | Redis CA bundle path |
 | `CFG_AUTH_SECRET` | `auth_secret` | Auth secret key |
 | `CFG_CORS_ORIGINS` | `cors_origins` | CORS allowed origins |
 | `CFG_CORS_METHODS` | `cors_methods` | CORS allowed methods |

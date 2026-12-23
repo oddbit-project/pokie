@@ -18,6 +18,7 @@ from pokie.constants import (
     CFG_REDIS_PASSWORD,
     CFG_REDIS_DB,
     CFG_REDIS_SSL,
+    CFG_REDIS_SSL_CA_CERTS,
 )
 
 logger = logging.getLogger(__name__)
@@ -46,6 +47,7 @@ def RateLimiterFactory(_di: Di):
             "(configure the Redis connection with the REDIS_* settings)"
         )
 
+    storage_options = {}
     if storage_backend == "redis":
         host = cfg.get(CFG_REDIS_HOST, "localhost")
         port = int(cfg.get(CFG_REDIS_PORT, 6379))
@@ -64,6 +66,10 @@ def RateLimiterFactory(_di: Di):
             )
         else:
             storage_uri = "{}://{}:{}/{}".format(scheme, host, port, db)
+        ca_certs = cfg.get(CFG_REDIS_SSL_CA_CERTS, "")
+        if ca_certs and ssl:
+            # passed to redis.from_url() as a keyword: no URI encoding involved
+            storage_options["ssl_ca_certs"] = ca_certs
     else:
         storage_uri = "memory://"
 
@@ -72,6 +78,7 @@ def RateLimiterFactory(_di: Di):
         app=app,
         default_limits=[default_limit],
         storage_uri=storage_uri,
+        storage_options=storage_options,
     )
 
     _di.add(DI_RATE_LIMITER, limiter)

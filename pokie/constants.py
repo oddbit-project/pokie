@@ -50,6 +50,7 @@ CFG_REDIS_PORT = "redis_port"
 CFG_REDIS_PASSWORD = "redis_password"
 CFG_REDIS_DB = "redis_db"
 CFG_REDIS_SSL = "redis_ssl"
+CFG_REDIS_SSL_CA_CERTS = "redis_ssl_ca_certs"
 
 # Auth Configuration
 CFG_AUTH_SECRET = "auth_secret"
