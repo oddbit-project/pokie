@@ -8,6 +8,7 @@
 
 ### Fixed
 - A view's `list_limit` now also applies to list requests that send `offset` without `limit`. Before, `?offset=N` bypassed the cap and returned every row starting from the first, because `DbGrid` ignores `offset` when there is no limit. On views with `list_limit` set, offset-only requests now return a page of `list_limit` rows starting at `offset`. Views without `list_limit` are unchanged: a request with no `limit` still returns all rows
+- `RestView` no longer returns a 500 when two concurrent first requests to the same view race to register its auto-created service (any `RestView` with `record_class` and no `service_name`, including auto-generated views): the request that loses now uses the service the other registered
 - `RateLimiterFactory` accepts an IPv6 `REDIS_HOST` (for example `::1` or `fe80::1%eth0`): it is now bracketed, and reserved characters quoted, in the Redis storage URI. Before, an IPv6 address failed startup with `ValueError: Port could not be cast to integer`, and a host containing `@`, `/` or `?` silently sent the limiter to another host. **Action:** if you worked around this with a bracketed `REDIS_HOST=[::1]`, switch to the bare address: `RedisFactory` cannot resolve the bracketed form
 
 ### Added

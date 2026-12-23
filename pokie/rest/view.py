@@ -124,8 +124,12 @@ class RestView(PokieView):
             svc = RestService(self.di)
             svc.set_record_class(self.record_class)
 
-            # register it in the service manager
-            mgr.register(svc_name, svc)
+            # register it in the service manager; contains() and register() are not atomic, so a
+            # concurrent first request may have registered it in between - use that one
+            try:
+                mgr.register(svc_name, svc)
+            except ValueError:
+                return mgr.get(svc_name)
             return svc
 
         svc = mgr.get(self.service_name)
