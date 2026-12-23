@@ -22,7 +22,7 @@ from pokie.core.factories.pgsql import PgSqlFactory
 | `CFG_DB_PORT` | `5432` | Database port |
 | `CFG_DB_USER` | `"postgres"` | Database user |
 | `CFG_DB_PASSWORD` | `""` | Database password |
-| `CFG_DB_SSL` | `True` | If true, uses `sslmode=require` (encrypted, server not verified); ignored when `CFG_DB_SSLMODE` is set |
+| `CFG_DB_SSL` | `"1"` | If true, uses `sslmode=require` (encrypted, server not verified); ignored when `CFG_DB_SSLMODE` is set, but still validated; accepts `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive), any other value raises `ValueError` |
 | `CFG_DB_SSLMODE` | `""` | libpq `sslmode`; one of `disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`. Overrides `CFG_DB_SSL` (in both directions) and `PGSSLMODE`. Any other value raises `ValueError` on first `DI_DB` access |
 | `CFG_DB_SSLROOTCERT` | `""` | Root CA certificate path, passed as `sslrootcert` when set; only enforced with `verify-ca`/`verify-full` |
 | `CFG_DB_MINPROCS` | `5` | Minimum connection pool size |
@@ -46,7 +46,7 @@ from pokie.core.factories.redis import RedisFactory
 | `CFG_REDIS_PORT` | `6379` | Redis port |
 | `CFG_REDIS_PASSWORD` | `None` | Redis password |
 | `CFG_REDIS_DB` | `0` | Redis database number |
-| `CFG_REDIS_SSL` | `True` | Enable SSL |
+| `CFG_REDIS_SSL` | `"1"` | Enable SSL; `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive); any other value raises `ValueError` when the connection is built |
 
 **Registers:** `DI_REDIS` as a `redis.Redis` instance.
 
