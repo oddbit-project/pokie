@@ -80,7 +80,7 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `DB_PORT` | `5432` | Database port |
 | `DB_USER` | `StrOrFile("postgres")` | Database user |
 | `DB_PASSWORD` | `StrOrFile("")` | Database password |
-| `DB_SSL` | `True` | Enforce SSL connection (`sslmode=require`: encrypts; the server certificate is checked only if a root CA file happens to be present, and is silently skipped otherwise) |
+| `DB_SSL` | `"1"` | Enforce SSL connection; `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive); any other value raises `ValueError` when the connection is built (`sslmode=require`: encrypts; the server certificate is checked only if a root CA file happens to be present, and is silently skipped otherwise) |
 | `DB_SSLMODE` | `""` | libpq `sslmode` (`disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`); overrides `DB_SSL` when set, in both directions (`prefer`/`allow` accept plaintext even with `DB_SSL=True`), and overrides `PGSSLMODE`. Use `verify-full` for remote databases |
 | `DB_SSLROOTCERT` | `""` | Path to the root CA certificate. Set `DB_SSLMODE=verify-ca`/`verify-full` too: without it the mode stays `require`, and a missing file is ignored |
 | `DB_MINPROCS` | `5` | Minimum connection pool size |
@@ -94,7 +94,7 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `REDIS_PORT` | `6379` | Redis port |
 | `REDIS_PASSWORD` | `StrOrFile("")` | Redis password |
 | `REDIS_DB` | `0` | Redis database number |
-| `REDIS_SSL` | `True` | Enforce SSL connection |
+| `REDIS_SSL` | `"1"` | Enforce SSL connection; `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive); any other value raises `ValueError` when the connection is built |
 
 ### CORS Settings
 
@@ -122,7 +122,7 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `TEST_DB_PORT` | `5432` | Test database port |
 | `TEST_DB_USER` | `StrOrFile("postgres")` | Test database user |
 | `TEST_DB_PASSWORD` | `StrOrFile("")` | Test database password |
-| `TEST_DB_SSL` | `False` | Enforce SSL for test database |
+| `TEST_DB_SSL` | `"0"` | Enforce SSL for test database; same values as `DB_SSL` |
 | `TEST_DB_SSLMODE` | `""` | libpq `sslmode` for the test database; overrides `TEST_DB_SSL` when set |
 | `TEST_DB_SSLROOTCERT` | `""` | Root CA certificate path for the test database |
 | `TEST_MANAGE_DB` | `False` | Manage test database creation/drop |

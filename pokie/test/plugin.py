@@ -213,6 +213,7 @@ def _db_connection(app, db_name: str = None):
             cfg.get(CFG_TEST_DB_SSL, "1"),
             cfg.get(CFG_TEST_DB_SSLMODE, ""),
             cfg.get(CFG_TEST_DB_SSLROOTCERT, ""),
+            "TEST_DB_SSL",
         ),
     }
     return PgConnection(**db_cfg)

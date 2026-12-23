@@ -16,25 +16,31 @@ from pokie.constants import (
     CFG_DB_MINPROCS,
     CFG_DB_MAXPROCS,
 )
+from pokie.util.flags import parse_flag
 
 PG_SSLMODES = ("disable", "allow", "prefer", "require", "verify-ca", "verify-full")
 
 
-def pg_ssl_options(ssl, sslmode: str = None, sslrootcert: str = None) -> dict:
+def pg_ssl_options(
+    ssl, sslmode: str = None, sslrootcert: str = None, ssl_name: str = "DB_SSL"
+) -> dict:
     """
     Build libpq TLS connection options
-    :param ssl: boolean-like flag, mapped to sslmode require/disable when sslmode is empty
+    :param ssl: boolean-like flag (see parse_flag), mapped to sslmode require/disable when sslmode is empty
     :param sslmode: optional libpq sslmode
     :param sslrootcert: optional path to the root CA certificate
+    :param ssl_name: setting name of the flag, used in the error message
     :return: dict
     """
+    # validated even when sslmode overrides it, so a misspelled flag is never silently ignored
+    ssl = parse_flag(ssl, ssl_name)
     if sslmode:
         if sslmode not in PG_SSLMODES:
             raise ValueError(
                 "invalid sslmode '{}'; valid values: {}".format(sslmode, ", ".join(PG_SSLMODES))
             )
     else:
-        sslmode = "require" if str(ssl).lower() in ("1", "true", "yes") else "disable"
+        sslmode = "require" if ssl else "disable"
     result = {"sslmode": sslmode}
     # sslmode is always explicit (it overrides PGSSLMODE); sslrootcert is only passed when configured,
     # so libpq's root certificate defaults (PGSSLROOTCERT, ~/.postgresql/root.crt) still apply

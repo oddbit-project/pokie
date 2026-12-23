@@ -5,6 +5,8 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from rick.base import Di
 
+from pokie.util.flags import parse_flag
+
 from pokie.constants import (
     DI_CONFIG,
     DI_FLASK,
@@ -42,7 +44,7 @@ def RateLimiterFactory(_di: Di):
         port = int(cfg.get(CFG_REDIS_PORT, 6379))
         password = cfg.get(CFG_REDIS_PASSWORD, "")
         db = int(cfg.get(CFG_REDIS_DB, 0))
-        ssl = str(cfg.get(CFG_REDIS_SSL, "1")).lower() in ("1", "true", "yes")
+        ssl = parse_flag(cfg.get(CFG_REDIS_SSL, "1"), "REDIS_SSL")
         scheme = "rediss" if ssl else "redis"
         if password:
             storage_uri = "{}://:{}@{}:{}/{}".format(
