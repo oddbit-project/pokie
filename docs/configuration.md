@@ -111,7 +111,7 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | Attribute | Default | Description |
 |-----------|---------|-------------|
 | `RATE_LIMIT_DEFAULT` | `""` | Default rate limit (e.g. `"100/hour"`). Empty disables limiting. |
-| `RATE_LIMIT_STORAGE` | `"memory"` | Storage backend: `"memory"` or `"redis"` |
+| `RATE_LIMIT_STORAGE` | `"memory"` | Storage backend: `"memory"` or `"redis"` (case-insensitive; empty means `"memory"`); when rate limiting is enabled, any other value raises `ValueError` |
 
 ### Test Settings
 

@@ -37,7 +37,14 @@ def RateLimiterFactory(_di: Di):
     if not default_limit:
         return
 
-    storage_backend = cfg.get(CFG_RATE_LIMIT_STORAGE, "memory")
+    storage_cfg = cfg.get(CFG_RATE_LIMIT_STORAGE, "memory")
+    storage_backend = str(storage_cfg or "").strip().lower() or "memory"
+    if storage_backend not in ("memory", "redis"):
+        # the value is not echoed: a mistyped storage URI may carry the Redis password
+        raise ValueError(
+            "invalid RATE_LIMIT_STORAGE; valid values: memory, redis "
+            "(configure the Redis connection with the REDIS_* settings)"
+        )
 
     if storage_backend == "redis":
         host = cfg.get(CFG_REDIS_HOST, "localhost")
@@ -46,6 +53,11 @@ def RateLimiterFactory(_di: Di):
         db = int(cfg.get(CFG_REDIS_DB, 0))
         ssl = parse_flag(cfg.get(CFG_REDIS_SSL, "1"), "REDIS_SSL")
         scheme = "rediss" if ssl else "redis"
+        # RedisFactory takes the bare address; in a URI, reserved characters (an IPv6 zone id's
+        # "%" included) must be quoted and an IPv6 literal bracketed
+        host = quote(host, safe=":[]")
+        if ":" in host and not host.startswith("["):
+            host = "[{}]".format(host)
         if password:
             storage_uri = "{}://:{}@{}:{}/{}".format(
                 scheme, quote(password, safe=""), host, port, db
