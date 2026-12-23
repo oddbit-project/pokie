@@ -110,9 +110,12 @@ class RestView(PokieView):
         if not self.service_name:
             if self.record_class is None:
                 raise RuntimeError("RestView: record_class or service_name must be set")
-            svc_name = "svc.rest.{}.{}".format(
+            # generated views share __module__ and may share a record name; id() keeps the key
+            # unique, and cannot be reused while the registered service holds record_class
+            svc_name = "svc.rest.{}.{}.{:x}".format(
                 self.__module__,
                 str(self.record_class.__name__).replace("Record", "", 1),
+                id(self.record_class),
             )
             if mgr.contains(svc_name):
                 return mgr.get(svc_name)
