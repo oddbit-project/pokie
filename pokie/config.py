@@ -18,7 +18,7 @@ class PokieConfig:
     DB_PORT = 5432
     DB_USER = StrOrFile("postgres")
     DB_PASSWORD = StrOrFile("")
-    DB_SSL = True
+    DB_SSL = "1"  # 1/true/yes/on or 0/false/no/off; anything else raises
     DB_SSLMODE = ""  # libpq sslmode; overrides DB_SSL when set (e.g. "verify-full")
     DB_SSLROOTCERT = ""
     DB_MINPROCS = 5
@@ -29,7 +29,7 @@ class PokieConfig:
     REDIS_PORT = 6379
     REDIS_PASSWORD = StrOrFile("")
     REDIS_DB = 0
-    REDIS_SSL = True
+    REDIS_SSL = "1"  # 1/true/yes/on or 0/false/no/off; anything else raises
     REDIS_SSL_CA_CERTS = ""  # CA bundle path to verify the Redis server certificate
 
     # Pytest Configuration
@@ -38,7 +38,7 @@ class PokieConfig:
     TEST_DB_PORT = 5432
     TEST_DB_USER = StrOrFile("postgres")
     TEST_DB_PASSWORD = StrOrFile("")
-    TEST_DB_SSL = False
+    TEST_DB_SSL = "0"
     TEST_DB_SSLMODE = ""
     TEST_DB_SSLROOTCERT = ""
 

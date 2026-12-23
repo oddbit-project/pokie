@@ -6,7 +6,7 @@ from pokie.core.factories.pgsql import PgSqlFactory
 
 class Config(EnvironmentConfig, BaseConfigTemplate, PgConfigTemplate, TestConfigTemplate):
     TEST_MANAGE_DB = True
-    TEST_DB_SSL = False
+    TEST_DB_SSL = "0"
 
 
 def build_pokie():
