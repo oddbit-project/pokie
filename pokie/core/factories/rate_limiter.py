@@ -15,6 +15,7 @@ from pokie.constants import (
     CFG_REDIS_PORT,
     CFG_REDIS_PASSWORD,
     CFG_REDIS_DB,
+    CFG_REDIS_SSL,
 )
 
 logger = logging.getLogger(__name__)
@@ -41,12 +42,14 @@ def RateLimiterFactory(_di: Di):
         port = int(cfg.get(CFG_REDIS_PORT, 6379))
         password = cfg.get(CFG_REDIS_PASSWORD, "")
         db = int(cfg.get(CFG_REDIS_DB, 0))
+        ssl = str(cfg.get(CFG_REDIS_SSL, "1")).lower() in ("1", "true", "yes")
+        scheme = "rediss" if ssl else "redis"
         if password:
-            storage_uri = "redis://:{}@{}:{}/{}".format(
-                quote(password, safe=""), host, port, db
+            storage_uri = "{}://:{}@{}:{}/{}".format(
+                scheme, quote(password, safe=""), host, port, db
             )
         else:
-            storage_uri = "redis://{}:{}/{}".format(host, port, db)
+            storage_uri = "{}://{}:{}/{}".format(scheme, host, port, db)
     else:
         storage_uri = "memory://"
 
