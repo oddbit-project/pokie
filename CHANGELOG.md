@@ -14,6 +14,9 @@
 ### Added
 - `DB_SSLMODE` and `DB_SSLROOTCERT` (and `TEST_DB_SSLMODE` / `TEST_DB_SSLROOTCERT` for the pytest plugin) set libpq's `sslmode` and `sslrootcert`, so PostgreSQL connections can verify the server certificate (`verify-ca`) and hostname (`verify-full`). `DB_SSL=True` alone means `sslmode=require`: the connection is encrypted, but the server is not authenticated unless a root CA file happens to be present, and a missing one is skipped silently. `DB_SSLMODE` overrides `DB_SSL` in both directions and overrides `PGSSLMODE`; `DB_SSLROOTCERT` without a `verify-*` mode does not enable verification. **Action:** for databases reached over a network you do not control, set `DB_SSLMODE=verify-full` and `DB_SSLROOTCERT` to the server's CA. When `DB_SSLMODE` is empty nothing changes. An invalid value raises `ValueError` on first database access (the pool is created lazily)
 
+### Changed
+- `RATE_LIMIT_STORAGE` is case-insensitive, and with rate limiting enabled (`RATE_LIMIT_DEFAULT` set) any value other than `memory` or `redis` now raises `ValueError` when the app builds; empty still means `memory`. Before, anything except exactly `redis` (for example `Redis` or `rediss`) silently used per-process memory storage, so with several workers each kept its own counters and the effective limit was multiplied. **Action:** if the app now fails to start with this error, fix the value. A value such as `Redis` or ` redis ` that used to fall back to memory now really selects Redis storage: make sure Redis is reachable and the `REDIS_*` settings (including `REDIS_SSL`) are correct, or every rate-limited request fails, because the limiter connects on first use
+
 ## [1.2.0] - 2026-08-07
 
 ### Fixed
