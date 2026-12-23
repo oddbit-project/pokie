@@ -51,6 +51,11 @@ def RateLimiterFactory(_di: Di):
         db = int(cfg.get(CFG_REDIS_DB, 0))
         ssl = str(cfg.get(CFG_REDIS_SSL, "1")).lower() in ("1", "true", "yes")
         scheme = "rediss" if ssl else "redis"
+        # RedisFactory takes the bare address; in a URI, reserved characters (an IPv6 zone id's
+        # "%" included) must be quoted and an IPv6 literal bracketed
+        host = quote(host, safe=":[]")
+        if ":" in host and not host.startswith("["):
+            host = "[{}]".format(host)
         if password:
             storage_uri = "{}://:{}@{}:{}/{}".format(
                 scheme, quote(password, safe=""), host, port, db
