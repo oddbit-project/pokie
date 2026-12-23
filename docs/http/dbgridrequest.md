@@ -60,7 +60,8 @@ can now also be referenced as "phoneNumber".
 
 This method returns a named dictionary with all the arguments required by *RestServiceMixin.list()*. It can optionally
 receive a
-default limit value to be applied to the query, and a list of field names to perform free text search.
+default limit value to be applied to the query when the request does not specify *limit* (with or without *offset*),
+and a list of field names to perform free text search.
 
 ## Usage
 
