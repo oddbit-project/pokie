@@ -80,7 +80,9 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `DB_PORT` | `5432` | Database port |
 | `DB_USER` | `StrOrFile("postgres")` | Database user |
 | `DB_PASSWORD` | `StrOrFile("")` | Database password |
-| `DB_SSL` | `True` | Enforce SSL connection |
+| `DB_SSL` | `True` | Enforce SSL connection (`sslmode=require`: encrypts; the server certificate is checked only if a root CA file happens to be present, and is silently skipped otherwise) |
+| `DB_SSLMODE` | `""` | libpq `sslmode` (`disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`); overrides `DB_SSL` when set, in both directions (`prefer`/`allow` accept plaintext even with `DB_SSL=True`), and overrides `PGSSLMODE`. Use `verify-full` for remote databases |
+| `DB_SSLROOTCERT` | `""` | Path to the root CA certificate. Set `DB_SSLMODE=verify-ca`/`verify-full` too: without it the mode stays `require`, and a missing file is ignored |
 | `DB_MINPROCS` | `5` | Minimum connection pool size |
 | `DB_MAXPROCS` | `15` | Maximum connection pool size |
 
@@ -121,6 +123,8 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `TEST_DB_USER` | `StrOrFile("postgres")` | Test database user |
 | `TEST_DB_PASSWORD` | `StrOrFile("")` | Test database password |
 | `TEST_DB_SSL` | `False` | Enforce SSL for test database |
+| `TEST_DB_SSLMODE` | `""` | libpq `sslmode` for the test database; overrides `TEST_DB_SSL` when set |
+| `TEST_DB_SSLROOTCERT` | `""` | Root CA certificate path for the test database |
 | `TEST_MANAGE_DB` | `False` | Manage test database creation/drop |
 | `TEST_SHARE_CTX` | `False` | Share application context across tests |
 | `TEST_DB_REUSE` | `False` | Reuse existing test database |
@@ -140,6 +144,8 @@ All configuration keys used internally are defined in `pokie.constants`:
 | `CFG_DB_USER` | `db_user` | Database user |
 | `CFG_DB_PASSWORD` | `db_password` | Database password |
 | `CFG_DB_SSL` | `db_ssl` | Database SSL |
+| `CFG_DB_SSLMODE` | `db_sslmode` | Database libpq sslmode |
+| `CFG_DB_SSLROOTCERT` | `db_sslrootcert` | Database root CA certificate path |
 | `CFG_DB_MINPROCS` | `db_minprocs` | Min pool size |
 | `CFG_DB_MAXPROCS` | `db_maxprocs` | Max pool size |
 | `CFG_REDIS_HOST` | `redis_host` | Redis host |

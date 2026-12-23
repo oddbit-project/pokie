@@ -9,6 +9,9 @@
 ### Fixed
 - A view's `list_limit` now also applies to list requests that send `offset` without `limit`. Before, `?offset=N` bypassed the cap and returned every row starting from the first, because `DbGrid` ignores `offset` when there is no limit. On views with `list_limit` set, offset-only requests now return a page of `list_limit` rows starting at `offset`. Views without `list_limit` are unchanged: a request with no `limit` still returns all rows
 
+### Added
+- `DB_SSLMODE` and `DB_SSLROOTCERT` (and `TEST_DB_SSLMODE` / `TEST_DB_SSLROOTCERT` for the pytest plugin) set libpq's `sslmode` and `sslrootcert`, so PostgreSQL connections can verify the server certificate (`verify-ca`) and hostname (`verify-full`). `DB_SSL=True` alone means `sslmode=require`: the connection is encrypted, but the server is not authenticated unless a root CA file happens to be present, and a missing one is skipped silently. `DB_SSLMODE` overrides `DB_SSL` in both directions and overrides `PGSSLMODE`; `DB_SSLROOTCERT` without a `verify-*` mode does not enable verification. **Action:** for databases reached over a network you do not control, set `DB_SSLMODE=verify-full` and `DB_SSLROOTCERT` to the server's CA. When `DB_SSLMODE` is empty nothing changes. An invalid value raises `ValueError` on first database access (the pool is created lazily)
+
 ## [1.2.0] - 2026-08-07
 
 ### Fixed

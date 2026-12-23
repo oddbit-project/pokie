@@ -5,6 +5,7 @@ import os
 from rick_db.backend.pg import PgConnection, PgManager
 
 from .client import PokieClient
+from pokie.core.factories.pgsql import pg_ssl_options
 from pokie.constants import (
     POKIE_NAMESPACE,
     POKIE_APP,
@@ -23,6 +24,8 @@ from pokie.constants import (
     CFG_TEST_DB_USER,
     CFG_TEST_DB_PASSWORD,
     CFG_TEST_DB_SSL,
+    CFG_TEST_DB_SSLMODE,
+    CFG_TEST_DB_SSLROOTCERT,
     DI_APP,
 )
 
@@ -206,7 +209,11 @@ def _db_connection(app, db_name: str = None):
         "port": int(cfg.get(CFG_TEST_DB_PORT, 5432)),
         "user": cfg.get(CFG_TEST_DB_USER, "postgres"),
         "password": cfg.get(CFG_TEST_DB_PASSWORD, ""),
-        "sslmode": "require" if str(cfg.get(CFG_TEST_DB_SSL, "1")).lower() in ("1", "true", "yes") else "disable",
+        **pg_ssl_options(
+            cfg.get(CFG_TEST_DB_SSL, "1"),
+            cfg.get(CFG_TEST_DB_SSLMODE, ""),
+            cfg.get(CFG_TEST_DB_SSLROOTCERT, ""),
+        ),
     }
     return PgConnection(**db_cfg)
 
