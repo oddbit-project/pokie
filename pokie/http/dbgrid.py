@@ -165,7 +165,7 @@ class DbGridRequest(RequestRecord):
             limit = int(limit)
 
         # automatically cap records
-        if offset is None and limit is None and list_limit > 0:
+        if limit is None and list_limit > 0:
             limit = list_limit
 
         return {

@@ -108,7 +108,8 @@ Sort can be performed on multiple fields at once, and sort order can either be '
 
 By default, a naked GET request to the listing endpoint will return all records; However, this may not be desirable when
 the dataset size is bigger than a few hundred rows. It is possible to cap the default listing to a given number of rows
-by changing the *list_limit* class attribute.
+by changing the *list_limit* class attribute. The cap applies to any listing request without an explicit *limit*,
+including requests that only specify *offset*.
 
 All or part of the specified options can be combined in a single request, to perform a server-side sorting & filtering
 procedure.
