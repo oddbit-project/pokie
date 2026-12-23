@@ -80,8 +80,12 @@ class MyView(PokieView):
             svc = RestService(self.di) 
             # set the DTO Record class
             svc.set_record_class(MyFancyRecord)
-            # register the new service in the service manager    
-            service_manager.register(service_name, svc)
+            # register the new service in the service manager; a concurrent request may have
+            # registered it after the contains() check - register() then raises ValueError
+            try:
+                service_manager.register(service_name, svc)
+            except ValueError:
+                return service_manager.get(service_name)
             
             return svc
         
