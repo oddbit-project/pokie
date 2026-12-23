@@ -90,6 +90,7 @@ def pokie_test_services():
         os.environ["TEST_DB_USER"] = DB_USER
         os.environ["TEST_DB_PASSWORD"] = DB_PASSWORD
         os.environ["TEST_DB_SSL"] = "0"
+        os.environ["TEST_DB_SSLMODE"] = ""
 
         # PgSqlFactory reads DB_*; kept in step so a test that resolves DI_DB before
         # the plugin replaces it does not reach for a database that is not there
@@ -99,6 +100,7 @@ def pokie_test_services():
         os.environ["DB_USER"] = DB_USER
         os.environ["DB_PASSWORD"] = DB_PASSWORD
         os.environ["DB_SSL"] = "0"
+        os.environ["DB_SSLMODE"] = ""
 
         os.environ["REDIS_HOST"] = redis.get_container_host_ip()
         os.environ["REDIS_PORT"] = str(redis.get_exposed_port(6379))

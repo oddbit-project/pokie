@@ -19,6 +19,8 @@ class PokieConfig:
     DB_USER = StrOrFile("postgres")
     DB_PASSWORD = StrOrFile("")
     DB_SSL = True
+    DB_SSLMODE = ""  # libpq sslmode; overrides DB_SSL when set (e.g. "verify-full")
+    DB_SSLROOTCERT = ""
     DB_MINPROCS = 5
     DB_MAXPROCS = 15
 
@@ -36,6 +38,8 @@ class PokieConfig:
     TEST_DB_USER = StrOrFile("postgres")
     TEST_DB_PASSWORD = StrOrFile("")
     TEST_DB_SSL = False
+    TEST_DB_SSLMODE = ""
+    TEST_DB_SSLROOTCERT = ""
 
     TEST_MANAGE_DB = (
         False  # if false, unit testing does not manage db creation/migration
