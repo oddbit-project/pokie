@@ -34,7 +34,7 @@ Diff the covered files against the commit that closes #29 (`git log --grep "Clos
 ## Bounds and assumptions
 
 - Three concurrent requests, one view, one key. Requests that lose the race behave identically, and different keys share no state on this path apart from the lock.
-- rick 0.8.5 `MapLoader` (DI_SERVICES is a plain `MapLoader`, built in `pokie/core/application.py`). The rick source lives in the installed package, not in this repository, so `check.sh` cannot detect a rick upgrade. Re-read `maploader.py` when bumping rick.
+- rick 0.8.7 `MapLoader` (unchanged since 0.8.5; re-read on the 0.8.7 bump) (DI_SERVICES is a plain `MapLoader`, built in `pokie/core/application.py`). The rick source lives in the installed package, not in this repository, so `check.sh` cannot detect a rick upgrade. Re-read `maploader.py` when bumping rick.
 - `MapLoader.register` writes `_map` before `_loaded` (maploader.py:143-144) while `contains` reads `_map` without the lock, so a request can see the name before `_loaded` holds it. The model merges the two into one `registered` only because `get` takes the same `_lock` (maploader.py:89) and so waits for `register` to finish. A rick change that moves either write or `get`'s lookup outside the lock invalidates the model.
 - Nothing calls `MapLoader.remove` or `clear_loaded` on DI_SERVICES while serving (no caller in pokie, pokie_test or rick), so `_map` and `_loaded` change together.
 - CPython with the GIL: the unlocked dict-membership check in `contains` is atomic.
