@@ -220,6 +220,10 @@ The following routes will be registered:
 | /country/:id_record | PATCH  | Update record    |
 | /country/:id_record | DELETE | Delete record    | 
 
+PUT and PATCH update the record named by *:id_record* in the URL. An `id` in the request body does not select the
+record and is not written: *RestView.put()* removes it before calling the service. The request classes *Auto.rest()* and
+*Auto.view()* generate still require it in the body when the primary key is not auto-generated (serial or identity).
+
 PATCH is routed together with PUT. When a *RestView* defines no *patch()* method, its *method_fallbacks*
 (`{"head": "get", "patch": "put"}`) hands PATCH to *put()*, so a PATCH body is validated and applied exactly like a
 PUT body, and a *put()* override in a subclass also applies to PATCH. A *patch()* defined in a subclass or in a mixin
