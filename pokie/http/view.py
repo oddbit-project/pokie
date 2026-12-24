@@ -37,6 +37,10 @@ class PokieView(MethodView):
     # default error message
     msg_error_default = "request failed"
 
+    # fallback handlers for HTTP methods the view defines no method for
+    # e.g. {"head": "get"} handles HEAD requests with get()
+    method_fallbacks = {"head": "get"}
+
     # mixin constructors, to be called at the end of __init__
     init_methods = []
 
@@ -145,10 +149,9 @@ class PokieView(MethodView):
         if method not in self.allow_methods:
             return self.error("method not allowed")
 
-        # If the request method is HEAD and we don't have a handler for it
-        # retry with GET.
-        if handler is None and method == "head":
-            handler = getattr(self, "get", None)
+        # fall back only when the view has no method of that name, so a patch() from a subclass or mixin wins
+        if handler is None and method in self.method_fallbacks:
+            handler = getattr(self, self.method_fallbacks[method], None)
 
         # support for named views
         if "_action_method_" in kwargs.keys():

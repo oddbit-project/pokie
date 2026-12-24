@@ -220,12 +220,13 @@ The following routes will be registered:
 | /country/:id_record | PATCH  | Update record    |
 | /country/:id_record | DELETE | Delete record    | 
 
-PATCH is routed together with PUT. *RestView* handles it by calling *put()*, so a PATCH body is validated and applied
-exactly like a PUT body, and a *put()* override in a subclass also applies to PATCH. Dispatch hooks still receive
-`method == "patch"`, so a hook that restricts writes must check for "patch" as well as "put"; to disable PATCH, remove
-"patch" from the view's *allow_methods*. A resource class of your own that
-implements *put()* but not *patch()* still gets the PATCH route; such requests go through the view's
-*exception_handler()*, which by default returns a 500 error.
+PATCH is routed together with PUT. When a *RestView* defines no *patch()* method, its *method_fallbacks*
+(`{"head": "get", "patch": "put"}`) hands PATCH to *put()*, so a PATCH body is validated and applied exactly like a
+PUT body, and a *put()* override in a subclass also applies to PATCH. A *patch()* defined in a subclass or in a mixin
+takes precedence. Dispatch hooks still receive `method == "patch"`, so a hook that restricts writes must check for
+"patch" as well as "put"; to disable PATCH, remove "patch" from the view's *allow_methods*. A resource class of your
+own that implements *put()* but neither *patch()* nor a "patch" entry in *method_fallbacks* still gets the PATCH route;
+such requests go through the view's *exception_handler()*, which by default returns a 500 error.
 
 Please note that AutoRouter doesn't verify if the binding method receives the appropriate arguments, so always
 make sure that the method signature is preserved when overriding it.

@@ -1,3 +1,5 @@
+import asyncio
+
 from pokie.constants import (
     HTTP_OK,
     HTTP_BADREQ,
@@ -8,7 +10,7 @@ from pokie.constants import (
 from pokie.http import AutoRouter, PokieView
 from pokie.test import PokieClient
 from pokie_test.dto import CategoryRecord
-from pokie.rest import RestView
+from pokie.rest import RestView, Auto
 
 
 class PutOnlyView(PokieView):
@@ -31,6 +33,25 @@ class OverriddenPutView(RestView):
 
     def put(self, id_record):
         return self.success({"verb": "overridden put", "id": id_record})
+
+
+class PatchMixin:
+    def patch(self, id_record):
+        return self.success({"verb": "mixin patch", "id": id_record})
+
+
+class AsyncPutView(RestView):
+    record_class = CategoryRecord
+
+    async def put(self, id_record):
+        return self.success({"verb": "async put", "id": id_record})
+
+
+class OwnPatchView(RestView):
+    record_class = CategoryRecord
+
+    def patch(self, id_record):
+        return self.success({"verb": "own patch", "id": id_record})
 
 
 class TestIssue44Patch:
@@ -117,3 +138,36 @@ class TestIssue44Patch:
             result = client.head("/issue44_put_only/1")
             assert result.status_code == HTTP_OK
             assert PutOnlyView.handled == []
+
+    def test_issue44_claim7_patch_runs_mixin_patch(self, pokie_app):
+        Auto.rest(pokie_app, "issue44_mixin_patch", CategoryRecord, mixins=(PatchMixin,), auth=False)
+        with pokie_app.test_client() as client:
+            client = PokieClient(client)
+            before = self._category(client, 1)
+            result = client.patch(
+                "/issue44_mixin_patch/1",
+                data={"id": 1, "category_name": before["name"], "description": "MIXIN"},
+            )
+            assert result.code == HTTP_OK
+            assert result.data == {"verb": "mixin patch", "id": 1}
+            assert self._category(client, 1)["description"] == before["description"]
+
+    def test_issue44_claim8_patch_runs_async_put(self, pokie_app, monkeypatch):
+        # asgiref (flask[async]) is not installed; stand in for Flask's bridge so ensure_sync() still decides
+        monkeypatch.setattr(
+            pokie_app, "async_to_sync", lambda f: (lambda *a, **k: asyncio.run(f(*a, **k)))
+        )
+        AutoRouter.resource(pokie_app, "issue44_async_put", AsyncPutView)
+        with pokie_app.test_client() as client:
+            client = PokieClient(client)
+            result = client.patch("/issue44_async_put/3", data={})
+            assert result.code == HTTP_OK
+            assert result.data == {"verb": "async put", "id": 3}
+
+    def test_issue44_claim9_own_patch_handles_patch(self, pokie_app):
+        AutoRouter.resource(pokie_app, "issue44_own_patch", OwnPatchView)
+        with pokie_app.test_client() as client:
+            client = PokieClient(client)
+            result = client.patch("/issue44_own_patch/5", data={})
+            assert result.code == HTTP_OK
+            assert result.data == {"verb": "own patch", "id": 5}

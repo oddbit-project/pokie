@@ -56,6 +56,32 @@ class FilmView(PokieView):
         return self.success() 
 ```
 
+### Method fallbacks
+
+*PokieView.method_fallbacks* maps an HTTP method to the view method that handles it when the view does not define a
+method of that name. The default, `{"head": "get"}`, answers HEAD requests with *get()*; *RestView* adds
+`"patch": "put"`. A method the view does define always wins over its fallback. Dispatch hooks receive the original
+request method (e.g. "patch"), not the fallback's name.
+
+```python
+class MyView(PokieView):
+    # handle PATCH with put() and HEAD with get()
+    method_fallbacks = {"head": "get", "patch": "put"}
+```
+
+Things to keep in mind:
+
+- A fallback only runs for requests the route accepts. *AutoRouter.resource()* registers PATCH together with PUT; a
+  route added with `as_view()` and no `methods=` only accepts the methods the class defines (e.g. GET and PUT), so
+  Flask answers PATCH with 405 before the view is reached.
+- Setting *method_fallbacks* replaces the whole mapping: include `"head": "get"` to keep HEAD working.
+- Assign a new dict instead of changing the inherited one in place; the default dict is shared by every view class
+  that does not set its own.
+- Only the request method is checked against *allow_methods*, not its fallback: a view that allows "patch" but not
+  "put" still runs *put()* for PATCH. Remove "patch" from *allow_methods* to disable it.
+- *Auto.rest()* and *Auto.view()* place *RestView* before the mixins, so a mixin's *method_fallbacks* does not apply;
+  set it on a *base_cls* instead.
+
 ### Custom Response objects
 
 PokieView responses are traditionally either **JsonResponse** or **CamelCaseJsonResponse** objects; however,

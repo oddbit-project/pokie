@@ -7,8 +7,8 @@ description: TLA+ check that concurrent first requests to one RestView with an a
 
 ## Promise
 
-1. **NoRaise**: concurrent first requests to one view whose service is auto-created (`record_class` set, no `service_name`; auto-generated views included) never raise from `RestView.svc`. A `ValueError` there becomes a 500 through `RestView.exception_handler`. Source: issue #29 ("Two concurrent first requests ... the second `register` then raises ... the request gets a 500"). The fix's comment is at `pokie/rest/view.py:134-135`.
-2. **SameService**: every such request ends up with the one registered `RestService`, so all requests to the view share a single service bound to its `record_class`. Source: issue #29, claim 2 of the plan comment, and the comment at `pokie/rest/view.py:120-121` (one service per record class).
+1. **NoRaise**: concurrent first requests to one view whose service is auto-created (`record_class` set, no `service_name`; auto-generated views included) never raise from `RestView.svc`. A `ValueError` there becomes a 500 through `RestView.exception_handler`. Source: issue #29 ("Two concurrent first requests ... the second `register` then raises ... the request gets a 500"). The fix's comment is at `pokie/rest/view.py:128-129`.
+2. **SameService**: every such request ends up with the one registered `RestService`, so all requests to the view share a single service bound to its `record_class`. Source: issue #29, claim 2 of the plan comment, and the comment at `pokie/rest/view.py:114-115` (one service per record class).
 
 ## Run
 
@@ -26,10 +26,10 @@ Diff the covered files against the sync-point commit (the latest of `git log --g
 
 | Action | Code (file:line) | Atomic unit | Guarded state |
 |---|---|---|---|
-| Contains | `pokie/rest/view.py:127`; rick `base/maploader.py:72-78` | one dict-membership check (`name in self._map.keys()`), no lock | `svc_name` entry in `MapLoader._map` |
-| Build | `pokie/rest/view.py:131-132` | local object creation | none (local) |
-| Register | `pokie/rest/view.py:136-138`; rick `base/maploader.py:137-144` | one critical section under `MapLoader._lock`: raise `ValueError` if the name exists, else set `_map` and `_loaded` | `svc_name` entry in `_map`/`_loaded` |
-| Get | `pokie/rest/view.py:128`, `pokie/rest/view.py:139`; rick `base/maploader.py:86-94` | under `_lock`: return `_loaded[name]`, or raise `ValueError` if the name is absent | `svc_name` entry in `_loaded` |
+| Contains | `pokie/rest/view.py:121`; rick `base/maploader.py:72-78` | one dict-membership check (`name in self._map.keys()`), no lock | `svc_name` entry in `MapLoader._map` |
+| Build | `pokie/rest/view.py:125-126` | local object creation | none (local) |
+| Register | `pokie/rest/view.py:130-132`; rick `base/maploader.py:137-144` | one critical section under `MapLoader._lock`: raise `ValueError` if the name exists, else set `_map` and `_loaded` | `svc_name` entry in `_map`/`_loaded` |
+| Get | `pokie/rest/view.py:122`, `pokie/rest/view.py:133`; rick `base/maploader.py:86-94` | under `_lock`: return `_loaded[name]`, or raise `ValueError` if the name is absent | `svc_name` entry in `_loaded` |
 
 ## Bounds and assumptions
 
@@ -42,7 +42,7 @@ Diff the covered files against the sync-point commit (the latest of `git log --g
 
 ## Not covered
 
-- The explicit `service_name` path (`pokie/rest/view.py:142-145`), which does not register anything.
+- The explicit `service_name` path (`pokie/rest/view.py:136-139`), which does not register anything.
 - Application code that calls `remove`/`clear_loaded` on DI_SERVICES at runtime. `clear_loaded` would make `get` rebuild a `RestService` with no record class.
 - Free-threaded Python (no GIL).
 - A new writer in a file git does not track is not covered.
@@ -50,7 +50,7 @@ Diff the covered files against the sync-point commit (the latest of `git log --g
 ## Coverage
 
 - Files: `pokie/rest/view.py` (`RestView.svc`).
-- Sync point: `pokie/rest/view.py` at blob `19f7665` (the commit that closes #44; `RestView.svc` is unchanged since the commit that closes #29, only moved down 7 lines by `RestView.patch()`); `check.sh` pins the full blob id
+- Sync point: `pokie/rest/view.py` at blob `405c68d` (the commit that closes #44; `RestView.svc` is unchanged since the commit that closes #29, only moved down 1 line by `RestView.method_fallbacks`); `check.sh` pins the full blob id
 
 ## Changing the promise on purpose
 

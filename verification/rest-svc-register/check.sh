@@ -2,12 +2,12 @@
 # Staleness guard and model check for verification/rest-svc-register (RestView.svc registration race).
 # Exits 1 on a mismatch or stale coverage, 69 when a check could not run, 0 otherwise.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-SYNC="pokie/rest/view.py blob 19f7665 (the commit that closes #44)"
+SYNC="pokie/rest/view.py blob 405c68d (the commit that closes #44)"
 D=verification/rest-svc-register
 status=0
 
 # 1. covered files must be unchanged since the sync point
-for pair in "pokie/rest/view.py:19f766592e2058bd7e1a87468a9c800d42c3586a"; do
+for pair in "pokie/rest/view.py:405c68dc3681867ab9453ccd34e27e4ce17ab608"; do
   f=${pair%%:*}; want=${pair#*:}
   got=$(git hash-object "$f" 2>/dev/null)
   if [ "$got" != "$want" ]; then echo "$f: changed since $SYNC"; exit 1; fi

@@ -23,6 +23,7 @@ class RestView(PokieView):
     service_name = None
     list_limit = -1
     camel_case = False
+    method_fallbacks = {"head": "get", "patch": "put"}
 
     def get(self, id_record=None):
         """
@@ -84,13 +85,6 @@ class RestView(PokieView):
         record = self.request.bind(self.record_class)
         self.svc.update(id_record, record)
         return self.success()
-
-    def patch(self, id_record):
-        """
-        Update Record; PATCH is handled as PUT
-        :return:
-        """
-        return self.put(id_record)
 
     def delete(self, id_record):
         """
