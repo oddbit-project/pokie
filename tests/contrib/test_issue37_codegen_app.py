@@ -45,7 +45,7 @@ class TestIssue37CodegenApp:
         module = importlib.import_module(module_name)
         cls = getattr(module, class_name, None)
         assert cls is not None, match.group(1)
-        params = re.findall(r"^\| (TEST_[A-Z_]+)\s*\|", doc, re.MULTILINE)
+        params = re.findall(r"^\| (TEST_[A-Z0-9_]+)\s*\|", doc, re.MULTILINE)
         assert params
         assert [p for p in params if not hasattr(cls, p)] == []
 
