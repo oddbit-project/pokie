@@ -1,6 +1,6 @@
 ---------------------------- MODULE RestSvcRegister ----------------------------
 (* Concurrent first requests to one auto-generated RestView resolving its service through
-   RestView.svc (pokie/rest/view.py:107-133) against rick's MapLoader
+   RestView.svc (pokie/rest/view.py:114-140) against rick's MapLoader
    (rick/base/maploader.py). One process is one request; each action is one atomic step. *)
 EXTENDS Naturals, FiniteSets
 
@@ -22,23 +22,23 @@ Init ==
     /\ own = [p \in Procs |-> NONE]
     /\ result = [p \in Procs |-> NONE]
 
-\* view.py:120 `if mgr.contains(svc_name)`; maploader.py:72-78 `name in self._map.keys()`,
-\* one dict lookup, no lock. True -> view.py:121 `return mgr.get(svc_name)` (next action).
+\* view.py:127 `if mgr.contains(svc_name)`; maploader.py:72-78 `name in self._map.keys()`,
+\* one dict lookup, no lock. True -> view.py:128 `return mgr.get(svc_name)` (next action).
 Contains(p) ==
     /\ pc[p] = "contains"
     /\ pc' = [pc EXCEPT ![p] = IF registered # NONE THEN "get" ELSE "build"]
     /\ UNCHANGED <<registered, own, result>>
 
-\* view.py:124-125 `svc = RestService(self.di); svc.set_record_class(...)`: local only.
+\* view.py:131-132 `svc = RestService(self.di); svc.set_record_class(...)`: local only.
 Build(p) ==
     /\ pc[p] = "build"
     /\ own' = [own EXCEPT ![p] = p]
     /\ pc' = [pc EXCEPT ![p] = "register"]
     /\ UNCHANGED <<registered, result>>
 
-\* view.py:130 `mgr.register(svc_name, svc)`; maploader.py:137-144, one critical section under
+\* view.py:137 `mgr.register(svc_name, svc)`; maploader.py:137-144, one critical section under
 \* self._lock: raises ValueError when the name exists, else sets _map and _loaded.
-\* view.py:131 `except ValueError:` sends the loser to view.py:132 `return mgr.get(svc_name)`.
+\* view.py:138 `except ValueError:` sends the loser to view.py:139 `return mgr.get(svc_name)`.
 Register(p) ==
     /\ pc[p] = "register"
     /\ IF registered = NONE
@@ -49,9 +49,9 @@ Register(p) ==
                /\ UNCHANGED <<registered, result>>
     /\ UNCHANGED own
 
-\* view.py:121 / view.py:132 `return mgr.get(svc_name)`; maploader.py:89-94, under self._lock:
+\* view.py:128 / view.py:139 `return mgr.get(svc_name)`; maploader.py:89-94, under self._lock:
 \* returns _loaded[name] (set together with _map by Register), or raises ValueError
-\* ("does not exist", maploader.py:93-94, unhandled at view.py:121/132) when the name is absent.
+\* ("does not exist", maploader.py:93-94, unhandled at view.py:128/139) when the name is absent.
 Get(p) ==
     /\ pc[p] = "get"
     /\ (IF registered = NONE
@@ -71,7 +71,7 @@ Next ==
 
 Spec == Init /\ [][Next]_vars
 
-\* Promise 1: no request raises from svc (a ValueError here becomes a 500, view.py:100-105).
+\* Promise 1: no request raises from svc (a ValueError here becomes a 500, view.py:107-112).
 NoRaise == \A p \in Procs : pc[p] # "raised"
 
 \* Promise 2: every request that finished uses the one registered service.
