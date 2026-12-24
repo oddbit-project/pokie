@@ -155,10 +155,10 @@ class PokieView(MethodView):
             handler = getattr(self, kwargs["_action_method_"], None)
             del kwargs["_action_method_"]
 
-        if handler is None:
-            raise RuntimeError("Cannot resolve handler method for dispatch")
-
         try:
+            if handler is None:
+                raise RuntimeError("Cannot resolve handler method for dispatch")
+
             # run pre-dispatch hooks
             hook_list = list(self.dispatch_hooks)
             hook_list.extend(self.internal_hooks)  # add system hooks

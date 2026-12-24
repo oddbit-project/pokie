@@ -85,6 +85,13 @@ class RestView(PokieView):
         self.svc.update(id_record, record)
         return self.success()
 
+    def patch(self, id_record):
+        """
+        Update Record; PATCH is handled as PUT
+        :return:
+        """
+        return self.put(id_record)
+
     def delete(self, id_record):
         """
         delete Record by id
