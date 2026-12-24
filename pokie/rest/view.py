@@ -23,6 +23,7 @@ class RestView(PokieView):
     service_name = None
     list_limit = -1
     camel_case = False
+    method_fallbacks = {"head": "get", "patch": "put"}
 
     def get(self, id_record=None):
         """

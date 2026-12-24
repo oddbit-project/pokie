@@ -7,8 +7,8 @@ description: TLA+ check that concurrent first requests to one RestView with an a
 
 ## Promise
 
-1. **NoRaise**: concurrent first requests to one view whose service is auto-created (`record_class` set, no `service_name`; auto-generated views included) never raise from `RestView.svc`. A `ValueError` there becomes a 500 through `RestView.exception_handler`. Source: issue #29 ("Two concurrent first requests ... the second `register` then raises ... the request gets a 500"). The fix's comment is at `pokie/rest/view.py:127-128`.
-2. **SameService**: every such request ends up with the one registered `RestService`, so all requests to the view share a single service bound to its `record_class`. Source: issue #29, claim 2 of the plan comment, and the comment at `pokie/rest/view.py:113-114` (one service per record class).
+1. **NoRaise**: concurrent first requests to one view whose service is auto-created (`record_class` set, no `service_name`; auto-generated views included) never raise from `RestView.svc`. A `ValueError` there becomes a 500 through `RestView.exception_handler`. Source: issue #29 ("Two concurrent first requests ... the second `register` then raises ... the request gets a 500"). The fix's comment is at `pokie/rest/view.py:128-129`.
+2. **SameService**: every such request ends up with the one registered `RestService`, so all requests to the view share a single service bound to its `record_class`. Source: issue #29, claim 2 of the plan comment, and the comment at `pokie/rest/view.py:114-115` (one service per record class).
 
 ## Run
 
@@ -20,16 +20,16 @@ description: TLA+ check that concurrent first requests to one RestView with an a
 
 ## When the code changes
 
-Diff the covered files against the commit that closes #29 (`git log --grep "Closes #29"`, then `git diff <that commit> -- pokie/rest/view.py`). Update each affected action in `RestSvcRegister.tla` from the code, then update the blob id and identifier lists in `check.sh` and rerun. Replay any new violation against the real code before believing it: drive `RestView.svc` with a service manager whose `contains()` lets another registration in, as `tests/rest/test_issue29_svc_register_race.py` does. Never weaken a property, a bound or the model to make a check pass.
+Diff the covered files against the sync-point commit (the latest of `git log --grep "Closes #44"` / `--grep "Closes #29"` that touched them), then `git diff <that commit> -- pokie/rest/view.py`. Update each affected action in `RestSvcRegister.tla` from the code, then update the blob id and identifier lists in `check.sh` and rerun. Replay any new violation against the real code before believing it: drive `RestView.svc` with a service manager whose `contains()` lets another registration in, as `tests/rest/test_issue29_svc_register_race.py` does. Never weaken a property, a bound or the model to make a check pass.
 
 ## Model map
 
 | Action | Code (file:line) | Atomic unit | Guarded state |
 |---|---|---|---|
-| Contains | `pokie/rest/view.py:120`; rick `base/maploader.py:72-78` | one dict-membership check (`name in self._map.keys()`), no lock | `svc_name` entry in `MapLoader._map` |
-| Build | `pokie/rest/view.py:124-125` | local object creation | none (local) |
-| Register | `pokie/rest/view.py:129-131`; rick `base/maploader.py:137-144` | one critical section under `MapLoader._lock`: raise `ValueError` if the name exists, else set `_map` and `_loaded` | `svc_name` entry in `_map`/`_loaded` |
-| Get | `pokie/rest/view.py:121`, `pokie/rest/view.py:132`; rick `base/maploader.py:86-94` | under `_lock`: return `_loaded[name]`, or raise `ValueError` if the name is absent | `svc_name` entry in `_loaded` |
+| Contains | `pokie/rest/view.py:121`; rick `base/maploader.py:72-78` | one dict-membership check (`name in self._map.keys()`), no lock | `svc_name` entry in `MapLoader._map` |
+| Build | `pokie/rest/view.py:125-126` | local object creation | none (local) |
+| Register | `pokie/rest/view.py:130-132`; rick `base/maploader.py:137-144` | one critical section under `MapLoader._lock`: raise `ValueError` if the name exists, else set `_map` and `_loaded` | `svc_name` entry in `_map`/`_loaded` |
+| Get | `pokie/rest/view.py:122`, `pokie/rest/view.py:133`; rick `base/maploader.py:86-94` | under `_lock`: return `_loaded[name]`, or raise `ValueError` if the name is absent | `svc_name` entry in `_loaded` |
 
 ## Bounds and assumptions
 
@@ -42,7 +42,7 @@ Diff the covered files against the commit that closes #29 (`git log --grep "Clos
 
 ## Not covered
 
-- The explicit `service_name` path (`pokie/rest/view.py:135-138`), which does not register anything.
+- The explicit `service_name` path (`pokie/rest/view.py:136-139`), which does not register anything.
 - Application code that calls `remove`/`clear_loaded` on DI_SERVICES at runtime. `clear_loaded` would make `get` rebuild a `RestService` with no record class.
 - Free-threaded Python (no GIL).
 - A new writer in a file git does not track is not covered.
@@ -50,7 +50,7 @@ Diff the covered files against the commit that closes #29 (`git log --grep "Clos
 ## Coverage
 
 - Files: `pokie/rest/view.py` (`RestView.svc`).
-- Sync point: `pokie/rest/view.py` at blob `f75ec79` (the commit that closes #29); `check.sh` pins the full blob id
+- Sync point: `pokie/rest/view.py` at blob `405c68d` (the commit that closes #44; `RestView.svc` is unchanged since the commit that closes #29, only moved down 1 line by `RestView.method_fallbacks`); `check.sh` pins the full blob id
 
 ## Changing the promise on purpose
 
