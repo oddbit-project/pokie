@@ -6,6 +6,7 @@ from psycopg2 import IntegrityError, DataError
 
 from pokie.http import DbGridRequest, PokieView
 from pokie.rest import RestService, RestServiceMixin
+from pokie.rest.service_mixin import without_pk
 from pokie.constants import DI_SERVICES, HTTP_BADREQ, HTTP_INTERNAL_ERROR
 
 
@@ -23,6 +24,7 @@ class RestView(PokieView):
     service_name = None
     list_limit = -1
     camel_case = False
+    method_fallbacks = {"head": "get", "patch": "put"}
 
     def get(self, id_record=None):
         """
@@ -81,7 +83,7 @@ class RestView(PokieView):
             return self.not_found()
         if self.request is None:
             return self.error("invalid request", code=HTTP_BADREQ)
-        record = self.request.bind(self.record_class)
+        record = without_pk(self.request.bind(self.record_class))
         self.svc.update(id_record, record)
         return self.success()
 
@@ -110,9 +112,12 @@ class RestView(PokieView):
         if not self.service_name:
             if self.record_class is None:
                 raise RuntimeError("RestView: record_class or service_name must be set")
-            svc_name = "svc.rest.{}.{}".format(
+            # generated views share __module__ and may share a record name; id() keeps the key
+            # unique, and cannot be reused while the registered service holds record_class
+            svc_name = "svc.rest.{}.{}.{:x}".format(
                 self.__module__,
                 str(self.record_class.__name__).replace("Record", "", 1),
+                id(self.record_class),
             )
             if mgr.contains(svc_name):
                 return mgr.get(svc_name)
@@ -121,8 +126,12 @@ class RestView(PokieView):
             svc = RestService(self.di)
             svc.set_record_class(self.record_class)
 
-            # register it in the service manager
-            mgr.register(svc_name, svc)
+            # register it in the service manager; contains() and register() are not atomic, so a
+            # concurrent first request may have registered it in between - use that one
+            try:
+                mgr.register(svc_name, svc)
+            except ValueError:
+                return mgr.get(svc_name)
             return svc
 
         svc = mgr.get(self.service_name)

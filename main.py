@@ -10,7 +10,7 @@ class Config(EnvironmentConfig, PokieConfig):
     REDIS_SSL = "0"
     REDIS_PORT = 6379
     TEST_MANAGE_DB = True
-    TEST_DB_SSL = False
+    TEST_DB_SSL = "0"
 
 
 def build_pokie():

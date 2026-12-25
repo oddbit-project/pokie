@@ -1,6 +1,8 @@
 from rick.base import Di
 import redis
 
+from pokie.util.flags import parse_flag
+
 from pokie.constants import (
     CFG_REDIS_HOST,
     DI_CONFIG,
@@ -9,6 +11,7 @@ from pokie.constants import (
     CFG_REDIS_PASSWORD,
     CFG_REDIS_DB,
     CFG_REDIS_SSL,
+    CFG_REDIS_SSL_CA_CERTS,
 )
 
 
@@ -28,6 +31,10 @@ def RedisFactory(_di: Di):
             "port": int(cfg.get(CFG_REDIS_PORT, 6379)),
             "password": cfg.get(CFG_REDIS_PASSWORD, None),
             "db": int(cfg.get(CFG_REDIS_DB, 0)),
-            "ssl": str(cfg.get(CFG_REDIS_SSL, "1")).lower() in ("1", "true", "yes"),
+            "ssl": parse_flag(cfg.get(CFG_REDIS_SSL, "1"), "REDIS_SSL"),
         }
+        ca_certs = cfg.get(CFG_REDIS_SSL_CA_CERTS, "")
+        if ca_certs:
+            # redis-py applies it only to TLS connections
+            redis_cfg["ssl_ca_certs"] = ca_certs
         return redis.Redis(**redis_cfg)

@@ -1,5 +1,5 @@
 # Version
-POKIE_VERSION = ["1", "2", "0"]
+POKIE_VERSION = ["1", "3", "0"]
 
 
 def get_version():
@@ -39,6 +39,8 @@ CFG_DB_PORT = "db_port"
 CFG_DB_USER = "db_user"
 CFG_DB_PASSWORD = "db_password"
 CFG_DB_SSL = "db_ssl"
+CFG_DB_SSLMODE = "db_sslmode"
+CFG_DB_SSLROOTCERT = "db_sslrootcert"
 CFG_DB_MINPROCS = "db_minprocs"
 CFG_DB_MAXPROCS = "db_maxprocs"
 
@@ -48,6 +50,7 @@ CFG_REDIS_PORT = "redis_port"
 CFG_REDIS_PASSWORD = "redis_password"
 CFG_REDIS_DB = "redis_db"
 CFG_REDIS_SSL = "redis_ssl"
+CFG_REDIS_SSL_CA_CERTS = "redis_ssl_ca_certs"
 
 # Auth Configuration
 CFG_AUTH_SECRET = "auth_secret"
@@ -58,6 +61,7 @@ DEFAULT_LIST_SIZE = 100
 
 # maximum list size for DBGrid Operations (upper bound for client-supplied limit)
 MAX_LIST_SIZE = 1000
+MAX_LIST_OFFSET = 2**63 - 1  # largest offset PostgreSQL accepts (bigint)
 
 
 # unit testing constants
@@ -72,6 +76,8 @@ CFG_TEST_DB_PORT = "test_db_port"
 CFG_TEST_DB_USER = "test_db_user"
 CFG_TEST_DB_PASSWORD = "test_db_password"
 CFG_TEST_DB_SSL = "test_db_ssl"
+CFG_TEST_DB_SSLMODE = "test_db_sslmode"
+CFG_TEST_DB_SSLROOTCERT = "test_db_sslrootcert"
 
 CFG_TEST_MANAGE_DB = "test_manage_db"
 CFG_TEST_SHARE_CTX = "test_share_ctx"

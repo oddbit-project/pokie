@@ -81,8 +81,10 @@ the following url variables are available:
 
 ### Using offset, limit
 
-Offset and limit behave like their SQL counterparts - zero-based integer numbers specifying an absolute value. They can
-be combined to perform pagination:
+Offset and limit behave like their SQL counterparts - zero-based integer numbers specifying an absolute value. An
+*offset* without *limit* skips that many rows and returns the rest (or a page of *list_limit* rows, if set). *offset*
+must be between 0 and 2^63-1, and *limit* between 1 and 1000; other values return a 400. They can be combined to
+perform pagination:
 
 ```shell
 # pagination with 10 records per page
@@ -108,7 +110,8 @@ Sort can be performed on multiple fields at once, and sort order can either be '
 
 By default, a naked GET request to the listing endpoint will return all records; However, this may not be desirable when
 the dataset size is bigger than a few hundred rows. It is possible to cap the default listing to a given number of rows
-by changing the *list_limit* class attribute.
+by changing the *list_limit* class attribute. The cap applies to any listing request without an explicit *limit*,
+including requests that only specify *offset*.
 
 All or part of the specified options can be combined in a single request, to perform a server-side sorting & filtering
 procedure.
@@ -218,6 +221,20 @@ The following routes will be registered:
 | /country/:id_record | PUT    | Update record    |
 | /country/:id_record | PATCH  | Update record    |
 | /country/:id_record | DELETE | Delete record    | 
+
+PUT and PATCH update the record named by *:id_record* in the URL. An `id` in the request body does not select the
+record and is not written: *RestView.put()* removes it before calling the service. The request classes *Auto.rest()* and
+*Auto.view()* generate still require it in the body when the primary key is not auto-generated (serial, identity, or a bare `nextval()` default).
+When it is auto-generated, they have no `id` field at all: a POST always gets its key from the database, and an `id` in
+the body is ignored.
+
+PATCH is routed together with PUT. When a *RestView* defines no *patch()* method, its *method_fallbacks*
+(`{"head": "get", "patch": "put"}`) hands PATCH to *put()*, so a PATCH body is validated and applied exactly like a
+PUT body, and a *put()* override in a subclass also applies to PATCH. A *patch()* defined in a subclass or in a mixin
+takes precedence. Dispatch hooks still receive `method == "patch"`, so a hook that restricts writes must check for
+"patch" as well as "put"; to disable PATCH, remove "patch" from the view's *allow_methods*. A resource class of your
+own that implements *put()* but neither *patch()* nor a "patch" entry in *method_fallbacks* still gets the PATCH route;
+such requests go through the view's *exception_handler()*, which by default returns a 500 error.
 
 Please note that AutoRouter doesn't verify if the binding method receives the appropriate arguments, so always
 make sure that the method signature is preserved when overriding it.

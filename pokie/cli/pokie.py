@@ -10,7 +10,7 @@ class Config(EnvironmentConfig, PokieConfig):
     POKIE_PLUGINS = []
 
     TEST_MANAGE_DB = True
-    TEST_DB_SSL = False
+    TEST_DB_SSL = "0"
 
 
 def main():

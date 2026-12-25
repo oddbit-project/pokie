@@ -24,7 +24,8 @@ field with an arbitrary string will likely result in an exception.
 
 ### offset, limit
 
-Numeric positive values to define the window for the results.
+Integer values to define the window for the results: *offset* from 0 to 2^63-1, *limit* from 1 to 1000. Other values
+make the request invalid. An *offset* without *limit* skips that many rows and returns the rest.
 
 ### sort
 
@@ -60,7 +61,8 @@ can now also be referenced as "phoneNumber".
 
 This method returns a named dictionary with all the arguments required by *RestServiceMixin.list()*. It can optionally
 receive a
-default limit value to be applied to the query, and a list of field names to perform free text search.
+default limit value to be applied to the query when the request does not specify *limit* (with or without *offset*),
+and a list of field names to perform free text search.
 
 ## Usage
 

@@ -16,7 +16,7 @@ administrative operations.
 ## Pokie Configuration
 
 There are several test-related configuration parameters available to control execution of tests,
-exposed via **pokie.config.TestConfigTemplate**:
+exposed via **pokie.config.PokieConfig**:
 
 
 | Parameter            | Description                                                         |
@@ -26,7 +26,9 @@ exposed via **pokie.config.TestConfigTemplate**:
 | TEST_DB_PORT         | PostgreSQL port                                                     |
 | TEST_DB_USER         | PostgreSQL user                                                     |
 | TEST_DB_PASSWORD     | PostgreSQL password                                                 |
-| TEST_DB_SSL          | if True, enforces SSL                                               |
+| TEST_DB_SSL          | if true (`1`/`true`/`yes`/`on`), enforces SSL; unknown values raise |
+| TEST_DB_SSLMODE      | libpq sslmode for the test database; overrides TEST_DB_SSL          |
+| TEST_DB_SSLROOTCERT  | root CA certificate path for the test database                      |
 | TEST_MANAGE_DB       | if False, no db is managed via pytest-pokie                         |
 | TEST_SHARE_CTX       | if False, create a new application instance between tests (default) |
 | TEST_DB_REUSE        | if False, drops and recreates the database between tests (default)  |

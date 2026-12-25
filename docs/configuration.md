@@ -80,7 +80,9 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `DB_PORT` | `5432` | Database port |
 | `DB_USER` | `StrOrFile("postgres")` | Database user |
 | `DB_PASSWORD` | `StrOrFile("")` | Database password |
-| `DB_SSL` | `True` | Enforce SSL connection |
+| `DB_SSL` | `"1"` | Enforce SSL connection; `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive); any other value raises `ValueError` when the connection is built (`sslmode=require`: encrypts; the server certificate is checked only if a root CA file happens to be present, and is silently skipped otherwise) |
+| `DB_SSLMODE` | `""` | libpq `sslmode` (`disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`); overrides `DB_SSL` when set, in both directions (`prefer`/`allow` accept plaintext even with `DB_SSL=True`), and overrides `PGSSLMODE`. Use `verify-full` for remote databases |
+| `DB_SSLROOTCERT` | `""` | Path to the root CA certificate. Set `DB_SSLMODE=verify-ca`/`verify-full` too: without it the mode stays `require`, and a missing file is ignored |
 | `DB_MINPROCS` | `5` | Minimum connection pool size |
 | `DB_MAXPROCS` | `15` | Maximum connection pool size |
 
@@ -92,7 +94,8 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `REDIS_PORT` | `6379` | Redis port |
 | `REDIS_PASSWORD` | `StrOrFile("")` | Redis password |
 | `REDIS_DB` | `0` | Redis database number |
-| `REDIS_SSL` | `True` | Enforce SSL connection |
+| `REDIS_SSL` | `"1"` | Enforce SSL connection; `1`/`true`/`yes`/`on` or `0`/`false`/`no`/`off` (case-insensitive); any other value raises `ValueError` when the connection is built |
+| `REDIS_SSL_CA_CERTS` | `""` | Path to a CA bundle trusted, in addition to the system trust store, when verifying the Redis server certificate (TLS only; ignored when `REDIS_SSL` is off). The server hostname must also match the certificate |
 
 ### CORS Settings
 
@@ -109,7 +112,7 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | Attribute | Default | Description |
 |-----------|---------|-------------|
 | `RATE_LIMIT_DEFAULT` | `""` | Default rate limit (e.g. `"100/hour"`). Empty disables limiting. |
-| `RATE_LIMIT_STORAGE` | `"memory"` | Storage backend: `"memory"` or `"redis"` |
+| `RATE_LIMIT_STORAGE` | `"memory"` | Storage backend: `"memory"` or `"redis"` (case-insensitive; empty means `"memory"`); when rate limiting is enabled, any other value raises `ValueError` |
 
 ### Test Settings
 
@@ -120,7 +123,9 @@ This is useful for Docker secrets or other systems that mount credentials as fil
 | `TEST_DB_PORT` | `5432` | Test database port |
 | `TEST_DB_USER` | `StrOrFile("postgres")` | Test database user |
 | `TEST_DB_PASSWORD` | `StrOrFile("")` | Test database password |
-| `TEST_DB_SSL` | `False` | Enforce SSL for test database |
+| `TEST_DB_SSL` | `"0"` | Enforce SSL for test database; same values as `DB_SSL` |
+| `TEST_DB_SSLMODE` | `""` | libpq `sslmode` for the test database; overrides `TEST_DB_SSL` when set |
+| `TEST_DB_SSLROOTCERT` | `""` | Root CA certificate path for the test database |
 | `TEST_MANAGE_DB` | `False` | Manage test database creation/drop |
 | `TEST_SHARE_CTX` | `False` | Share application context across tests |
 | `TEST_DB_REUSE` | `False` | Reuse existing test database |
@@ -140,6 +145,8 @@ All configuration keys used internally are defined in `pokie.constants`:
 | `CFG_DB_USER` | `db_user` | Database user |
 | `CFG_DB_PASSWORD` | `db_password` | Database password |
 | `CFG_DB_SSL` | `db_ssl` | Database SSL |
+| `CFG_DB_SSLMODE` | `db_sslmode` | Database libpq sslmode |
+| `CFG_DB_SSLROOTCERT` | `db_sslrootcert` | Database root CA certificate path |
 | `CFG_DB_MINPROCS` | `db_minprocs` | Min pool size |
 | `CFG_DB_MAXPROCS` | `db_maxprocs` | Max pool size |
 | `CFG_REDIS_HOST` | `redis_host` | Redis host |
@@ -147,6 +154,7 @@ All configuration keys used internally are defined in `pokie.constants`:
 | `CFG_REDIS_PASSWORD` | `redis_password` | Redis password |
 | `CFG_REDIS_DB` | `redis_db` | Redis database |
 | `CFG_REDIS_SSL` | `redis_ssl` | Redis SSL |
+| `CFG_REDIS_SSL_CA_CERTS` | `redis_ssl_ca_certs` | Redis CA bundle path |
 | `CFG_AUTH_SECRET` | `auth_secret` | Auth secret key |
 | `CFG_CORS_ORIGINS` | `cors_origins` | CORS allowed origins |
 | `CFG_CORS_METHODS` | `cors_methods` | CORS allowed methods |
@@ -180,6 +188,7 @@ All DI container keys are defined in `pokie.constants`:
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `DEFAULT_LIST_SIZE` | `100` | Default list size for DbGrid operations |
+| `DEFAULT_LIST_SIZE` | `100` | Initial value of the DbGrid `limit` field; a list request without `limit` is not capped by it |
+| `MAX_LIST_SIZE` | `1000` | Largest `limit` a DbGrid list request accepts |
 | `TTL_1H` | `3600` | 1-hour TTL in seconds |
 | `TTL_1D` | `86400` | 1-day TTL in seconds |

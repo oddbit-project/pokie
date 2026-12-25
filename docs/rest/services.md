@@ -17,7 +17,7 @@ The mixin provides the following methods:
 | get(id_record)            | DTO Record if exists, None if not | Fetch a record by primary key                                |
 | delete(id_record)         | None                              | Remove a record by primary key                               |
 | insert(self, record)      | primary key value                 | Insert a new record                                          |
-| update(id_record, record) | None                              | Update a record by primary key                               |
+| update(id_record, record) | None                              | Update the record whose primary key is *id_record*; a primary key value in *record* is ignored |
 | exists(id_record)| True or False                     | Check if a record with the specified primary key exists      |
 |list(...)*|tuple(total_count, rows)| Perform a listing operation based on the specified criteria  |
 
@@ -80,8 +80,12 @@ class MyView(PokieView):
             svc = RestService(self.di) 
             # set the DTO Record class
             svc.set_record_class(MyFancyRecord)
-            # register the new service in the service manager    
-            service_manager.register(service_name, svc)
+            # register the new service in the service manager; a concurrent request may have
+            # registered it after the contains() check - register() then raises ValueError
+            try:
+                service_manager.register(service_name, svc)
+            except ValueError:
+                return service_manager.get(service_name)
             
             return svc
         

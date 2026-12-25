@@ -76,7 +76,7 @@ from rick.form import RequestRecord, field
 
 class CustomersRequest(RequestRecord):
     fields = {
-        'id': field(validators='id|numeric', bind='id'),
+        'id': field(validators='required|maxlen:10', bind='id'),
         'company_name': field(validators='required|maxlen:100', bind='company_name'),
         'contact_name': field(validators='maxlen:100', bind='contact_name'),
     }
@@ -86,7 +86,8 @@ Validators are automatically determined from column properties and data types:
 
 | Column Property | Validators |
 |-----------------|------------|
-| Auto-increment (serial/identity) PK | `id` |
+| Auto-generated PK: serial, identity, or a bare `nextval()` default | *(no field: the database assigns the key)* |
+| Auto-generated non-PK column | *(none — optional)* |
 | Non-auto PK (e.g. varchar, uuid) | `required` |
 | NOT NULL, non-auto, no DEFAULT | `required` |
 | NOT NULL with DEFAULT value | *(none — DB provides the default)* |
@@ -127,6 +128,10 @@ $ python main.py codegen:app my_app .
 
 This generates both a module structure and a `main.py` entry point.
 
+Both commands refuse `main`, which would shadow an application's `main.py`, and any name that is already a top-level
+module of the Python environment they run in (a module the running process has loaded, or one an installed package
+provides, such as `flask`, `rick`, `pokie` or `pytest`): Python would import the generated package in its place.
+
 ## Runtime Code Generation
 
 The code generation system is also used at runtime by `Auto.rest()` and `Auto.view()` to dynamically create Record
@@ -144,7 +149,12 @@ Generates RickDb Record classes from a `TableSpec`:
 Generates Rick RequestRecord classes from a `TableSpec`:
 
 - `generate_source(spec, camelcase=False)` - Returns Python source code as a string
-- `generate_class(spec, camelcase=False)` - Returns a dynamically created RequestRecord class
+- `generate_class(spec, camelcase=False, record_class=None)` - Returns a dynamically created RequestRecord class.
+  With `record_class`, each field binds to that record's attribute for its column (the table's primary key gets no
+  field when the record is keyed on another column), so the request binds to a record
+  whose attribute names differ from its columns (for example `name = "category_name"`, or camelCase attributes).
+  A column other than the primary key that the record does not map, and whose name is one of the record's attributes,
+  gets no field.
 
 These generators are used internally and typically do not need to be called directly. See
 [Auto REST](../rest/auto.md) for the high-level API.

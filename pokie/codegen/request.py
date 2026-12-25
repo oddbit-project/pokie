@@ -2,6 +2,7 @@ import re
 
 from rick.util.string import snake_to_camel, snake_to_pascal
 from rick.form import RequestRecord, field
+from rick_db.mapper import ATTR_FIELDS, ATTR_PRIMARY_KEY
 from pokie.codegen.spec import FieldSpec, TableSpec
 from pokie.codegen.textfile import TextBuffer
 
@@ -112,27 +113,57 @@ class RequestGenerator:
         )
         gen.writeln("fields = {", level=1)
         for f in spec.fields:
+            if f.pk and f.auto:
+                # the database assigns an auto-generated primary key; a client-chosen one is never bound
+                continue
             gen.writeln(self._gen_field_src(f, camelcase), level=2)
         gen.writeln("}", level=1)
         gen.writeln(gen.newline())
         return gen.read()
 
-    def generate_class(self, spec: TableSpec, camelcase=False) -> RequestRecord:
+    def generate_class(
+        self, spec: TableSpec, camelcase=False, record_class=None
+    ) -> RequestRecord:
         """
         Generate a Rick RequestRecord class from a spec
         :param spec:
         :param camelcase: if True, attributes will be camelCased
         :param db_camelcase: if True, db record attributes will be camelCased
+        :param record_class: optional record class the request binds to; fields bind to its attribute for each column
+            (the table's primary key gets no field when the record is keyed on another column); a non-pk column the
+            record does not map, whose name is one of its attributes, gets no field
         :return: RequestRecord class
         """
+        attributes = {}
+        attribute_names = set()
+        record_pk = None
+        if record_class is not None:
+            record_pk = getattr(record_class, ATTR_PRIMARY_KEY, None)
+            fieldmap = getattr(record_class, ATTR_FIELDS, {})
+            attributes = {
+                column: attr for attr, column in fieldmap.items() if isinstance(column, str)
+            }
+            attribute_names = set(fieldmap.keys())
 
         class reqRecord(RequestRecord):
             pass
 
         fields = {}
         for f in spec.fields:
+            if f.pk and f.auto:
+                # the database assigns an auto-generated primary key; a client-chosen one is never bound
+                continue
+            if f.pk and record_class is not None and record_pk != f.name:
+                # the record is keyed on another column, so updates would not protect the table's key: never bind it
+                continue
+            if not f.pk and f.name not in attributes and f.name in attribute_names:
+                # the record does not map this column, and its name is an attribute mapped to another column
+                continue
             name, validators, target = self._field(f, camelcase)
-            fields[name] = field(validators="|".join(validators), bind=target)
+            fields[name] = field(
+                validators="|".join(validators),
+                bind=attributes.get(f.name, target),
+            )
 
         setattr(reqRecord, "fields", fields)
 
