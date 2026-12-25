@@ -137,7 +137,7 @@ def pokie_app(request, pokie_factory):
     """
     App initialization fixture
 
-    Pokie config parameters are extracted from TestConfigTemplate
+    Pokie config parameters are the TEST_* settings of PokieConfig
     """
     app, factory = pokie_factory
     cfg = app.di.get(DI_CONFIG)

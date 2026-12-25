@@ -16,7 +16,7 @@ administrative operations.
 ## Pokie Configuration
 
 There are several test-related configuration parameters available to control execution of tests,
-exposed via **pokie.config.TestConfigTemplate**:
+exposed via **pokie.config.PokieConfig**:
 
 
 | Parameter            | Description                                                         |
