@@ -130,18 +130,20 @@ class RequestGenerator:
         :param camelcase: if True, attributes will be camelCased
         :param db_camelcase: if True, db record attributes will be camelCased
         :param record_class: optional record class the request binds to; fields bind to its attribute for each column
-            (the primary key only when the record's primary key is the table's)
+            (the primary key only when the record's primary key is the table's); a non-pk column the record does not
+            map, whose name is one of its attributes, gets no field
         :return: RequestRecord class
         """
         attributes = {}
+        attribute_names = set()
         record_pk = None
         if record_class is not None:
             record_pk = getattr(record_class, ATTR_PRIMARY_KEY, None)
+            fieldmap = getattr(record_class, ATTR_FIELDS, {})
             attributes = {
-                column: attr
-                for attr, column in getattr(record_class, ATTR_FIELDS, {}).items()
-                if isinstance(column, str)
+                column: attr for attr, column in fieldmap.items() if isinstance(column, str)
             }
+            attribute_names = set(fieldmap.keys())
 
         class reqRecord(RequestRecord):
             pass
@@ -150,6 +152,9 @@ class RequestGenerator:
         for f in spec.fields:
             if f.pk and f.auto:
                 # the database assigns an auto-generated primary key; a client-chosen one is never bound
+                continue
+            if not f.pk and f.name not in attributes and f.name in attribute_names:
+                # the record does not map this column, and its name is an attribute mapped to another column
                 continue
             name, validators, target = self._field(f, camelcase)
             fields[name] = field(

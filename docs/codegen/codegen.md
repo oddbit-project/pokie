@@ -152,7 +152,9 @@ Generates Rick RequestRecord classes from a `TableSpec`:
 - `generate_class(spec, camelcase=False, record_class=None)` - Returns a dynamically created RequestRecord class.
   With `record_class`, each field binds to that record's attribute for its column (the primary key only when the
   record's primary key is the table's), so the request binds to a record
-  whose attribute names differ from its columns (for example `name = "category_name"`, or camelCase attributes)
+  whose attribute names differ from its columns (for example `name = "category_name"`, or camelCase attributes).
+  A column other than the primary key that the record does not map, and whose name is one of the record's attributes,
+  gets no field.
 
 These generators are used internally and typically do not need to be called directly. See
 [Auto REST](../rest/auto.md) for the high-level API.
