@@ -2,7 +2,7 @@ import re
 
 from rick.util.string import snake_to_camel, snake_to_pascal
 from rick.form import RequestRecord, field
-from rick_db.mapper import ATTR_FIELDS
+from rick_db.mapper import ATTR_FIELDS, ATTR_PRIMARY_KEY
 from pokie.codegen.spec import FieldSpec, TableSpec
 from pokie.codegen.textfile import TextBuffer
 
@@ -129,12 +129,14 @@ class RequestGenerator:
         :param spec:
         :param camelcase: if True, attributes will be camelCased
         :param db_camelcase: if True, db record attributes will be camelCased
-        :param record_class: optional record class the request binds to; fields other than the primary key bind to
-            its attribute for each column
+        :param record_class: optional record class the request binds to; fields bind to its attribute for each column
+            (the primary key only when the record's primary key is the table's)
         :return: RequestRecord class
         """
         attributes = {}
+        record_pk = None
         if record_class is not None:
+            record_pk = getattr(record_class, ATTR_PRIMARY_KEY, None)
             attributes = {
                 column: attr
                 for attr, column in getattr(record_class, ATTR_FIELDS, {}).items()
@@ -152,7 +154,8 @@ class RequestGenerator:
             name, validators, target = self._field(f, camelcase)
             fields[name] = field(
                 validators="|".join(validators),
-                bind=target if f.pk else attributes.get(f.name, target),
+                # the primary key binds to the record's attribute only when the record's key is the table's key
+                bind=target if f.pk and record_pk != f.name else attributes.get(f.name, target),
             )
 
         setattr(reqRecord, "fields", fields)

@@ -224,7 +224,7 @@ The following routes will be registered:
 
 PUT and PATCH update the record named by *:id_record* in the URL. An `id` in the request body does not select the
 record and is not written: *RestView.put()* removes it before calling the service. The request classes *Auto.rest()* and
-*Auto.view()* generate still require it in the body when the primary key is not auto-generated (serial or identity).
+*Auto.view()* generate still require it in the body when the primary key is not auto-generated (serial, identity, or a bare `nextval()` default).
 When it is auto-generated, they have no `id` field at all: a POST always gets its key from the database, and an `id` in
 the body is ignored.
 

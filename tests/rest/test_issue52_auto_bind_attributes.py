@@ -100,8 +100,8 @@ class TestIssue52AutoBindAttributes:
             assert result.code == HTTP_OK
         assert _fetch(pokie_db, CategoryRecord, 1).name == "Choices52"
 
-    def test_issue52_guard_primary_key_keeps_id_target(self, pokie_app, pokie_db):
+    def test_issue52_claim3_primary_key_binds_to_record_attribute(self, pokie_app, pokie_db):
         spec = PgTableSpec(pokie_db).generate("shippers")
         request = RequestGenerator().generate_class(spec, record_class=ShipperKeyRecord)()
-        assert request.fields["id"].bind == "id"
+        assert request.fields["id"].bind == "shipper_key"
         assert request.fields["company_name"].bind == "company_name"

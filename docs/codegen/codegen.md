@@ -86,7 +86,8 @@ Validators are automatically determined from column properties and data types:
 
 | Column Property | Validators |
 |-----------------|------------|
-| Auto-increment (serial/identity) PK | *(no field: the database assigns the key)* |
+| Auto-generated PK: serial, identity, or a bare `nextval()` default | *(no field: the database assigns the key)* |
+| Auto-generated non-PK column | *(none — optional)* |
 | Non-auto PK (e.g. varchar, uuid) | `required` |
 | NOT NULL, non-auto, no DEFAULT | `required` |
 | NOT NULL with DEFAULT value | *(none — DB provides the default)* |
@@ -149,7 +150,8 @@ Generates Rick RequestRecord classes from a `TableSpec`:
 
 - `generate_source(spec, camelcase=False)` - Returns Python source code as a string
 - `generate_class(spec, camelcase=False, record_class=None)` - Returns a dynamically created RequestRecord class.
-  With `record_class`, each field other than the primary key binds to that record's attribute for its column, so the request binds to a record
+  With `record_class`, each field binds to that record's attribute for its column (the primary key only when the
+  record's primary key is the table's), so the request binds to a record
   whose attribute names differ from its columns (for example `name = "category_name"`, or camelCase attributes)
 
 These generators are used internally and typically do not need to be called directly. See
