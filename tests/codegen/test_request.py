@@ -8,7 +8,6 @@ from rick.form import RequestRecord, field
 
 class TablespecSerialRequest(RequestRecord):
     fields = {
-        'id': field(validators='id|numeric', bind='id'),
         'field_bigint': field(validators='numeric', bind='field_bigint'),
         'field_bigserial': field(validators='numeric', bind='field_bigserial'),
         'field_bit': field(validators='', bind='field_bit'),
@@ -55,7 +54,6 @@ from rick.form import RequestRecord, field
 
 class TablespecSerialRequest(RequestRecord):
     fields = {
-        'id': field(validators='id|numeric', bind='id'),
         'fieldBigint': field(validators='numeric', bind='field_bigint'),
         'fieldBigserial': field(validators='numeric', bind='field_bigserial'),
         'fieldBit': field(validators='', bind='field_bit'),
@@ -102,7 +100,6 @@ from rick.form import RequestRecord, field
 
 class TablespecRelRequest(RequestRecord):
     fields = {
-        'id': field(validators='id|numeric', bind='id'),
         'fk_tablespec_serial': field(validators='required|numeric|pk:public.tablespec_serial,id_tablespec', bind='fk_tablespec_serial'),
     }
 """
@@ -112,7 +109,6 @@ from rick.form import RequestRecord, field
 
 class TablespecRelRequest(RequestRecord):
     fields = {
-        'id': field(validators='id|numeric', bind='id'),
         'fkTablespecSerial': field(validators='required|numeric|pk:public.tablespec_serial,id_tablespec', bind='fk_tablespec_serial'),
     }
 """
@@ -186,10 +182,16 @@ class TestRequestGenerator:
         spec = pg_spec.generate("tablespec_serial")
         generator = RequestGenerator()
 
+        # an identity primary key is not bound either
+        assert "id" not in generator.generate_class(pg_spec.generate("tablespec_rel")).fields.keys()
+
         cls = generator.generate_class(spec)
         assert issubclass(cls, RequestRecord)
+        # the serial primary key is assigned by the database and never bound from a request
+        assert "id" not in cls.fields.keys()
         for name in tablespec_serial_names:
-            assert name in cls.fields.keys()
+            if name != "id":
+                assert name in cls.fields.keys()
 
     def test_is_serial_with_serial_pk(self, pokie_db):
         """Serial PK should be detected as serial"""

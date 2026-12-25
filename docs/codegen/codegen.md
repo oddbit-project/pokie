@@ -76,7 +76,7 @@ from rick.form import RequestRecord, field
 
 class CustomersRequest(RequestRecord):
     fields = {
-        'id': field(validators='id|numeric', bind='id'),
+        'id': field(validators='required|maxlen:10', bind='id'),
         'company_name': field(validators='required|maxlen:100', bind='company_name'),
         'contact_name': field(validators='maxlen:100', bind='contact_name'),
     }
@@ -86,7 +86,7 @@ Validators are automatically determined from column properties and data types:
 
 | Column Property | Validators |
 |-----------------|------------|
-| Auto-increment (serial/identity) PK | `id` |
+| Auto-increment (serial/identity) PK | *(no field: the database assigns the key)* |
 | Non-auto PK (e.g. varchar, uuid) | `required` |
 | NOT NULL, non-auto, no DEFAULT | `required` |
 | NOT NULL with DEFAULT value | *(none — DB provides the default)* |

@@ -112,6 +112,9 @@ class RequestGenerator:
         )
         gen.writeln("fields = {", level=1)
         for f in spec.fields:
+            if f.pk and f.auto:
+                # the database assigns an auto-generated primary key; a client-chosen one is never bound
+                continue
             gen.writeln(self._gen_field_src(f, camelcase), level=2)
         gen.writeln("}", level=1)
         gen.writeln(gen.newline())
@@ -131,6 +134,9 @@ class RequestGenerator:
 
         fields = {}
         for f in spec.fields:
+            if f.pk and f.auto:
+                # the database assigns an auto-generated primary key; a client-chosen one is never bound
+                continue
             name, validators, target = self._field(f, camelcase)
             fields[name] = field(validators="|".join(validators), bind=target)
 
