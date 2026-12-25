@@ -225,6 +225,8 @@ and response schemas. It maps `RequestRecord` field validators to OpenAPI types:
 
 List endpoints (GET without path parameters) automatically include the standard DbGrid query parameters
 (`offset`, `limit`, `sort`, `match`, `search`).
+`limit` is declared with the bounds the server enforces (1 to 1000) and no default: a request without it gets the
+view's `list_limit`, or every record if the view has none. `offset` is bounded 0 to 2^63-1 (`MAX_LIST_OFFSET`).
 
 **Examples:**
 
