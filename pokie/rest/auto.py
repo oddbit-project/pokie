@@ -143,11 +143,11 @@ class Auto:
                 f.name for f in spec.fields if f.dtype in ["varchar", "text"]
             ]
 
-        request_class = pokie.codegen.RequestGenerator().generate_class(
-            spec, camelcase=camel_case
-        )
         record_class = pokie.codegen.RecordGenerator().generate_class(
             spec, camelcase=camel_case
+        )
+        request_class = pokie.codegen.RequestGenerator().generate_class(
+            spec, camelcase=camel_case, record_class=record_class
         )
 
         if not base_cls:
@@ -259,7 +259,9 @@ class Auto:
             if table:
                 pg_spec = PgTableSpec(di.get(DI_DB))
                 spec = pg_spec.generate(table, schema)
-                return RequestGenerator().generate_class(spec, camelcase=camel_case)
+                return RequestGenerator().generate_class(
+                    spec, camelcase=camel_case, record_class=dto_record
+                )
         return None
 
     @staticmethod

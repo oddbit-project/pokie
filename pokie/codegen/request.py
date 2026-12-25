@@ -2,6 +2,7 @@ import re
 
 from rick.util.string import snake_to_camel, snake_to_pascal
 from rick.form import RequestRecord, field
+from rick_db.mapper import ATTR_FIELDS
 from pokie.codegen.spec import FieldSpec, TableSpec
 from pokie.codegen.textfile import TextBuffer
 
@@ -117,14 +118,25 @@ class RequestGenerator:
         gen.writeln(gen.newline())
         return gen.read()
 
-    def generate_class(self, spec: TableSpec, camelcase=False) -> RequestRecord:
+    def generate_class(
+        self, spec: TableSpec, camelcase=False, record_class=None
+    ) -> RequestRecord:
         """
         Generate a Rick RequestRecord class from a spec
         :param spec:
         :param camelcase: if True, attributes will be camelCased
         :param db_camelcase: if True, db record attributes will be camelCased
+        :param record_class: optional record class the request binds to; fields other than the primary key bind to
+            its attribute for each column
         :return: RequestRecord class
         """
+        attributes = {}
+        if record_class is not None:
+            attributes = {
+                column: attr
+                for attr, column in getattr(record_class, ATTR_FIELDS, {}).items()
+                if isinstance(column, str)
+            }
 
         class reqRecord(RequestRecord):
             pass
@@ -132,7 +144,10 @@ class RequestGenerator:
         fields = {}
         for f in spec.fields:
             name, validators, target = self._field(f, camelcase)
-            fields[name] = field(validators="|".join(validators), bind=target)
+            fields[name] = field(
+                validators="|".join(validators),
+                bind=target if f.pk else attributes.get(f.name, target),
+            )
 
         setattr(reqRecord, "fields", fields)
 
