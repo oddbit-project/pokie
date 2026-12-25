@@ -1,6 +1,6 @@
 import re
 
-from pokie.constants import MAX_LIST_SIZE
+from pokie.constants import MAX_LIST_OFFSET, MAX_LIST_SIZE
 
 
 # Standard JSON response schema used by PokieView
@@ -25,7 +25,7 @@ DBGRID_PARAMETERS = [
         "name": "offset",
         "in": "query",
         "required": False,
-        "schema": {"type": "integer", "default": 0, "minimum": 0},
+        "schema": {"type": "integer", "default": 0, "minimum": 0, "maximum": MAX_LIST_OFFSET},
         "description": "Number of records to skip",
     },
     {

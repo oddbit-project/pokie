@@ -4,7 +4,7 @@ from argparse import Namespace
 
 from rick.resource.console import ConsoleWriter
 
-from pokie.constants import HTTP_BADREQ, HTTP_OK, MAX_LIST_SIZE
+from pokie.constants import HTTP_BADREQ, HTTP_OK, MAX_LIST_OFFSET, MAX_LIST_SIZE
 from pokie.contrib.base.cli.openapi import OpenApiGenCmd
 from pokie.test import PokieClient
 
@@ -32,6 +32,7 @@ class TestIssue51OpenApiListBounds:
     def test_issue51_claim3_offset_declares_minimum(self, pokie_app, pokie_di):
         schema = _list_params(pokie_di)["offset"]["schema"]
         assert schema.get("minimum") == 0
+        assert schema.get("maximum") == MAX_LIST_OFFSET
 
     def test_issue51_guard_list_params_otherwise_unchanged(self, pokie_app, pokie_di):
         params = _list_params(pokie_di)
@@ -51,6 +52,8 @@ class TestIssue51OpenApiListBounds:
             ("limit", limit["minimum"] - 1, HTTP_BADREQ),
             ("offset", offset["minimum"], HTTP_OK),
             ("offset", offset["minimum"] - 1, HTTP_BADREQ),
+            ("offset", offset["maximum"], HTTP_OK),
+            ("offset", offset["maximum"] + 1, HTTP_BADREQ),
         ]
         with pokie_app.test_client() as client:
             client = PokieClient(client)
