@@ -115,7 +115,14 @@ class PgTableSpec:
         spec = TableSpec(table=table, schema=schema, pk=pk, fields=[])
         for name, f in fields.items():
             is_pk = pk == f.column
-            auto = (is_pk and pk_auto) or (f.column in serials)
+            # auto-generated: a serial or identity primary key, a column owning a sequence, an identity column,
+            # or a column whose default draws from a sequence (which may be shared and not owned by the column)
+            auto = (
+                (is_pk and pk_auto)
+                or (f.column in serials)
+                or f.is_identity == "YES"
+                or str(f.default_value or "").startswith("nextval(")
+            )
 
             spec_formatter = getattr(self, "spec_" + f.udt_name, None)
             type_spec = {}

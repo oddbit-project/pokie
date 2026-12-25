@@ -76,7 +76,7 @@ from rick.form import RequestRecord, field
 
 class CustomersRequest(RequestRecord):
     fields = {
-        'id': field(validators='id|numeric', bind='id'),
+        'id': field(validators='required|maxlen:10', bind='id'),
         'company_name': field(validators='required|maxlen:100', bind='company_name'),
         'contact_name': field(validators='maxlen:100', bind='contact_name'),
     }
@@ -86,7 +86,8 @@ Validators are automatically determined from column properties and data types:
 
 | Column Property | Validators |
 |-----------------|------------|
-| Auto-increment (serial/identity) PK | `id` |
+| Auto-generated PK: serial, identity, or a bare `nextval()` default | *(no field: the database assigns the key)* |
+| Auto-generated non-PK column | *(none — optional)* |
 | Non-auto PK (e.g. varchar, uuid) | `required` |
 | NOT NULL, non-auto, no DEFAULT | `required` |
 | NOT NULL with DEFAULT value | *(none — DB provides the default)* |
@@ -149,7 +150,8 @@ Generates Rick RequestRecord classes from a `TableSpec`:
 
 - `generate_source(spec, camelcase=False)` - Returns Python source code as a string
 - `generate_class(spec, camelcase=False, record_class=None)` - Returns a dynamically created RequestRecord class.
-  With `record_class`, each field other than the primary key binds to that record's attribute for its column, so the request binds to a record
+  With `record_class`, each field binds to that record's attribute for its column (the table's primary key gets no
+  field when the record is keyed on another column), so the request binds to a record
   whose attribute names differ from its columns (for example `name = "category_name"`, or camelCase attributes).
   A column other than the primary key that the record does not map, and whose name is one of the record's attributes,
   gets no field.

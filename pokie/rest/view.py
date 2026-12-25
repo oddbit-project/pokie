@@ -6,6 +6,7 @@ from psycopg2 import IntegrityError, DataError
 
 from pokie.http import DbGridRequest, PokieView
 from pokie.rest import RestService, RestServiceMixin
+from pokie.rest.service_mixin import without_pk
 from pokie.constants import DI_SERVICES, HTTP_BADREQ, HTTP_INTERNAL_ERROR
 
 
@@ -82,7 +83,7 @@ class RestView(PokieView):
             return self.not_found()
         if self.request is None:
             return self.error("invalid request", code=HTTP_BADREQ)
-        record = self.request.bind(self.record_class)
+        record = without_pk(self.request.bind(self.record_class))
         self.svc.update(id_record, record)
         return self.success()
 
