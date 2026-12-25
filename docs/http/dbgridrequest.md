@@ -24,7 +24,8 @@ field with an arbitrary string will likely result in an exception.
 
 ### offset, limit
 
-Numeric positive values to define the window for the results.
+Integer values to define the window for the results: *offset* from 0 to 2^63-1, *limit* from 1 to 1000. Other values
+make the request invalid. An *offset* without *limit* skips that many rows and returns the rest.
 
 ### sort
 

@@ -137,7 +137,7 @@ def pokie_app(request, pokie_factory):
     """
     App initialization fixture
 
-    Pokie config parameters are extracted from TestConfigTemplate
+    Pokie config parameters are the TEST_* settings of PokieConfig
     """
     app, factory = pokie_factory
     cfg = app.di.get(DI_CONFIG)
@@ -210,7 +210,7 @@ def _db_connection(app, db_name: str = None):
         "user": cfg.get(CFG_TEST_DB_USER, "postgres"),
         "password": cfg.get(CFG_TEST_DB_PASSWORD, ""),
         **pg_ssl_options(
-            cfg.get(CFG_TEST_DB_SSL, "1"),
+            cfg.get(CFG_TEST_DB_SSL, "0"),
             cfg.get(CFG_TEST_DB_SSLMODE, ""),
             cfg.get(CFG_TEST_DB_SSLROOTCERT, ""),
             "TEST_DB_SSL",
