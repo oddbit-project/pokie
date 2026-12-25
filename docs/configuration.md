@@ -188,6 +188,7 @@ All DI container keys are defined in `pokie.constants`:
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `DEFAULT_LIST_SIZE` | `100` | Default list size for DbGrid operations |
+| `DEFAULT_LIST_SIZE` | `100` | Initial value of the DbGrid `limit` field; a list request without `limit` is not capped by it |
+| `MAX_LIST_SIZE` | `1000` | Largest `limit` a DbGrid list request accepts |
 | `TTL_1H` | `3600` | 1-hour TTL in seconds |
 | `TTL_1D` | `86400` | 1-day TTL in seconds |

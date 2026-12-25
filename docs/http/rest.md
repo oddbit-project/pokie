@@ -81,8 +81,10 @@ the following url variables are available:
 
 ### Using offset, limit
 
-Offset and limit behave like their SQL counterparts - zero-based integer numbers specifying an absolute value. They can
-be combined to perform pagination:
+Offset and limit behave like their SQL counterparts - zero-based integer numbers specifying an absolute value. An
+*offset* without *limit* skips that many rows and returns the rest (or a page of *list_limit* rows, if set). *offset*
+must be between 0 and 2^63-1, and *limit* between 1 and 1000; other values return a 400. They can be combined to
+perform pagination:
 
 ```shell
 # pagination with 10 records per page
