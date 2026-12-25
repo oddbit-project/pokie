@@ -210,7 +210,7 @@ def _db_connection(app, db_name: str = None):
         "user": cfg.get(CFG_TEST_DB_USER, "postgres"),
         "password": cfg.get(CFG_TEST_DB_PASSWORD, ""),
         **pg_ssl_options(
-            cfg.get(CFG_TEST_DB_SSL, "1"),
+            cfg.get(CFG_TEST_DB_SSL, "0"),
             cfg.get(CFG_TEST_DB_SSLMODE, ""),
             cfg.get(CFG_TEST_DB_SSLROOTCERT, ""),
             "TEST_DB_SSL",
