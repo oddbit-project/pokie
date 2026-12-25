@@ -1,11 +1,33 @@
+import importlib.metadata
 import os
+import sys
 from argparse import ArgumentParser
 from pathlib import Path
 from pokie.codegen.template import TemplateProcessor
 from pokie.core import CliCommand
 
 
+def shadows_module(name: str) -> bool:
+    """
+    True if a package named name would shadow a module of the Python environment: "main" (an application's main.py),
+    a top-level module this process has loaded, or one an installed distribution provides
+    """
+    if name == "main" or name in {module.split(".")[0] for module in list(sys.modules)}:
+        return True
+    return name in importlib.metadata.packages_distributions()
+
+
 class TplGenCommand(CliCommand):
+    def check_name(self, name: str) -> bool:
+        if shadows_module(name):
+            self.tty.error(
+                "error: name '{}' would shadow a module of this Python environment".format(
+                    name
+                )
+            )
+            return False
+        return True
+
     def arguments(self, parser: ArgumentParser):
         parser.add_argument("name", type=str, help="new module name")
         parser.add_argument("path", type=str, help="where to create the module")
@@ -22,6 +44,9 @@ class TplGenCommand(CliCommand):
             self.tty.error(
                 "error: directory '{}' does not exist".format(str(base_path))
             )
+            return False
+
+        if not self.check_name(Path(args.name).name):
             return False
 
         dest_path = base_path / Path(args.name)
@@ -77,6 +102,9 @@ class AppGenCmd(ModuleGenCmd):
             self.tty.error(
                 "error: directory '{}' does not exist".format(str(base_path))
             )
+            return False
+
+        if not self.check_name(Path(args.name).name):
             return False
 
         dest_path = base_path / Path(args.name)
