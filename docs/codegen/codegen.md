@@ -127,6 +127,10 @@ $ python main.py codegen:app my_app .
 
 This generates both a module structure and a `main.py` entry point.
 
+Both commands refuse `main`, which would shadow an application's `main.py`, and any name that is already a top-level
+module of the Python environment they run in (a module the running process has loaded, or one an installed package
+provides, such as `flask`, `rick`, `pokie` or `pytest`): Python would import the generated package in its place.
+
 ## Runtime Code Generation
 
 The code generation system is also used at runtime by `Auto.rest()` and `Auto.view()` to dynamically create Record
@@ -144,7 +148,9 @@ Generates RickDb Record classes from a `TableSpec`:
 Generates Rick RequestRecord classes from a `TableSpec`:
 
 - `generate_source(spec, camelcase=False)` - Returns Python source code as a string
-- `generate_class(spec, camelcase=False)` - Returns a dynamically created RequestRecord class
+- `generate_class(spec, camelcase=False, record_class=None)` - Returns a dynamically created RequestRecord class.
+  With `record_class`, each field other than the primary key binds to that record's attribute for its column, so the request binds to a record
+  whose attribute names differ from its columns (for example `name = "category_name"`, or camelCase attributes)
 
 These generators are used internally and typically do not need to be called directly. See
 [Auto REST](../rest/auto.md) for the high-level API.
