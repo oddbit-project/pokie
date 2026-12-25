@@ -5,7 +5,7 @@ from rick.form import RequestRecord, field
 from rick.mixin import Translator
 import humps
 
-from pokie.constants import DEFAULT_LIST_SIZE, MAX_LIST_SIZE
+from pokie.constants import DEFAULT_LIST_SIZE, MAX_LIST_SIZE, MAX_LIST_OFFSET
 
 
 class DbGridRequest(RequestRecord):
@@ -118,7 +118,7 @@ class DbGridRequest(RequestRecord):
             except (ValueError, TypeError):
                 self.add_error(self.FIELD_OFFSET, t.t("invalid offset value"))
                 return False
-            if offset < 0:
+            if offset < 0 or offset > MAX_LIST_OFFSET:
                 self.add_error(self.FIELD_OFFSET, t.t("invalid offset value"))
                 return False
         self.fields[self.FIELD_OFFSET].value = offset

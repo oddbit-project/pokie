@@ -127,6 +127,10 @@ $ python main.py codegen:app my_app .
 
 This generates both a module structure and a `main.py` entry point.
 
+Both commands refuse `main`, which would shadow an application's `main.py`, and any name that is already a top-level
+module of the Python environment they run in (a module the running process has loaded, or one an installed package
+provides, such as `flask`, `rick`, `pokie` or `pytest`): Python would import the generated package in its place.
+
 ## Runtime Code Generation
 
 The code generation system is also used at runtime by `Auto.rest()` and `Auto.view()` to dynamically create Record

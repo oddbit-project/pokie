@@ -61,6 +61,7 @@ DEFAULT_LIST_SIZE = 100
 
 # maximum list size for DBGrid Operations (upper bound for client-supplied limit)
 MAX_LIST_SIZE = 1000
+MAX_LIST_OFFSET = 2**63 - 1  # largest offset PostgreSQL accepts (bigint)
 
 
 # unit testing constants
