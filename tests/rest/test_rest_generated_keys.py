@@ -22,6 +22,13 @@ class ShipperByNameRecord:
     phone = "phone"
 
 
+@fieldmapper(tablename="shippers", pk="company_name")
+class ShipperByNameIdRecord:
+    id = "shipper_id"
+    company_name = "company_name"
+    phone = "phone"
+
+
 @fieldmapper(tablename="keys_shared", pk="key_id")
 class SharedRecord:
     id = "key_id"
@@ -126,3 +133,16 @@ class TestRestGeneratedKeys:
         assert [f.name for f in spec.fields if f.auto] == []
         fields = RequestGenerator().generate_class(spec)().fields
         assert {"id", "n", "label"} <= set(fields.keys())
+
+    def test_put_cannot_rewrite_table_key_through_id_attribute(self, pokie_app, pokie_db):
+        Auto.rest(pokie_app, "keys/bynameid", ShipperByNameIdRecord, id_type="string", auth=False)
+        row = Repository(pokie_db, ShipperKeyRecord).fetch_pk(1)
+        with pokie_app.test_client() as client:
+            client = PokieClient(client)
+            result = client.put(
+                "/keys/bynameid/{}".format(row.company_name),
+                data={"id": 777, "company_name": row.company_name, "phone": "bynameid"},
+            )
+            assert result.code == HTTP_OK
+        assert Repository(pokie_db, ShipperKeyRecord).fetch_pk(777) is None
+        assert Repository(pokie_db, ShipperKeyRecord).fetch_pk(1).phone == "bynameid"

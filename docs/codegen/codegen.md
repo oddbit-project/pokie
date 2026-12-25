@@ -150,8 +150,8 @@ Generates Rick RequestRecord classes from a `TableSpec`:
 
 - `generate_source(spec, camelcase=False)` - Returns Python source code as a string
 - `generate_class(spec, camelcase=False, record_class=None)` - Returns a dynamically created RequestRecord class.
-  With `record_class`, each field binds to that record's attribute for its column (the primary key only when the
-  record's primary key is the table's), so the request binds to a record
+  With `record_class`, each field binds to that record's attribute for its column (the table's primary key gets no
+  field when the record is keyed on another column), so the request binds to a record
   whose attribute names differ from its columns (for example `name = "category_name"`, or camelCase attributes).
   A column other than the primary key that the record does not map, and whose name is one of the record's attributes,
   gets no field.
